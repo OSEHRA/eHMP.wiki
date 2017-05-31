@@ -1,7 +1,15 @@
 These pages will contain information to assist in understanding and deploying eHMP.
 
+
 List of minimum eHMP Machines
 -----------------------------
+1.0 http://code.osehra.org/journal/journal/view/278
+1.2 https://github.com/KRMAssociatesInc/eHMP
+2.0m1 http://code.osehra.org/journal/journal/view/791
+2.0m2 ?
+2.0m3 http://code.osehra.org/journal/journal/view/784
+2.0m4 ?
+2.1m1 http://code.osehra.org/journal/journal/view/972
 
 | Machine Name  | Hosted Services | Purpose  | Unredacted Demo IP Address |
 | ------------- | ------------- | ---------- | -------------------------- |
