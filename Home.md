@@ -13,3 +13,21 @@ List of minimum eHMP Machines
 | vxsync        | vxsync        | Pulls all data together for uniform presentation | 172.16.3.6 |
 | rdk           | rdk           | Web Services implementation for the ehmp-ui | 172.16.4.105 |
 | ehmp-ui       | webserver, adk, proxy | Provides UI; Serves assets; redirects calls to /resource/xxx to rdk | 172.16.4.150 |
+
+In a production setting, the "mocks" machine will really only host SOLR, and PJDS and JDS will be deployed to separate machines.
+
+List of ports and communication directions
+------------------------------------------
+? means I am not sure if the specific end point is correct (I = Sam Habiel).
+
+| Machine Name   | Ports           | Endpoints        |
+| -------------- | --------------- | ---------------- |
+| vista-panorama | 9210            | Public (RPC Broker) |
+| vista-kodak    | 9210            | ditto            |
+| mocks          | Solr: 8983, 2181; hdr, mvi vhic: 8896; jmeadows, pgd ssoi, vler: 80; vix: 8099| rdk?, vxsync |
+| jds            | 9080, 9082      | rdk?, vxsync      |
+| jbpm           | 8080, 1521      | rdk, vxsync       |
+| vxsync         | 5000, 8080, 9000, 9090 | rdk (incoming), all others execpt ehmp-ui (outgoing)|
+| rdk            | 7777, 8888, 9999 | ehmp-ui (incoming), all others (outgoing) |
+| ehmp-ui        | 80, 443         | Public UI Endpoint (80 isn't configured properly) |
+
