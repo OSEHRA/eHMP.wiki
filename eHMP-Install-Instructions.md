@@ -1,6 +1,7 @@
 # Install Instructions
 You must do this either on Linux or MacOS. Do not use Windows! Known to work on macOS El-Capatain and Centos 6.9.
 
+# Preparatory Steps
 * Install Chef-DK 0.18.30 (https://downloads.chef.io/chefdk/stable/0.18.30)
 * Install latest VirtualBox and Vagrant
 * Download https://store.vistacore.us/repositories/filerepo/vistacore/workspace-setup/stripped-chefdk-config/0.1.0/stripped-chefdk-config-0.1.0.zip.
@@ -29,3 +30,56 @@ cookbook_path           [
 ]
 ```
 * cd into ~/Projects/vistacore
+* Run `sudo chef-client -o workstation --config ~/Projects/vistacore/.chef/knife.rb` This may repeatedly fail -- you will need to trace mac_os_x.rb/rhel.rb chef-repo/project_cookbooks/workstation/recipes/ or make a script for your own operating system.
+* Download Backbone_sessionstorage.js latest revision (4) from https://gist.github.com/davemo/3875274 into file named ~/Projects/vistacore/private_licenses/bower/backbone-sessionStorage.
+* Download Highstock-4.2.5 from http://www.highcharts.com/download into ~/Projects/vistacore/private_licenses/bower/
+* Download Java jdk-8u92-linux-x64.tar.gz from: http://www.oracle.com/technetwork/java/javase/downloads/java-archive-javase8-2177648.html. You can download the latest, but you will need to modify some scripts. Place the file in ~/Projects/vistacore/private_licenses/java.
+* Download Oracle express edition from: http://www.oracle.com/technetwork/database/database-technologies/express-edition/downloads/index.html; linux.x64_11gR2_database_1of2.zip and linux.x64_11gR2_database_2of2.zip from http://www.oracle.com/technetwork/database/enterprise-edition/downloads/index.html. Place all three files in ~/Projects/vistacore/private_licenses/oracle. Make sure to unzip oracle-xe-11.2.0-1.0.x86_64.rpm.zip.
+
+Your private_licenses folder should look like this:
+
+```
+private_licenses
+├── bower
+│   ├── backbone-sessionStorage
+│   └── Highstock-4.2.5.zip
+├── java
+│   └── jdk-8u92-linux-x64.tar.gz
+└── oracle
+    ├── linux.x64_11gR2_database_1of2.zip
+    ├── linux.x64_11gR2_database_2of2.zip
+    ├── oracle-xe-11.2.0-1.0.x86_64.rpm
+    └── oracle-xe-11.2.0-1.0.x86_64.rpm.zip
+```
+
+
+# Deploying each VM
+There are eight (8) VMs to be deployed:
+
+* vista-kodak
+* vista-panorama
+* JDS
+* mocks/SOLR
+* vxsync
+* jbpm
+* rdk
+* ehmp-ui
+
+The VMs need to be deployed in three phases. Each phase needs to be done in a new terminal.
+## Phase 1
+```
+cd ~/Projects/vistacore/ehmp/product
+source ../infrastructure/set.env.sh
+gradle deployKodakDev
+gradle deployPanoramaDev
+gradle deployJDSDev
+gradle deployMocksDev
+gradle deployVXSyncDev
+```
+
+## Phase 2
+cd ~/Projects/vistacore/rdk/product
+source ../infrastructure/set.env.sh
+gradle deployjbpmdev
+gradle deployRdkDev
+
