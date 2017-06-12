@@ -65,7 +65,7 @@ There are eight (8) VMs to be deployed:
 * rdk
 * ehmp-ui
 
-The VMs need to be deployed in three phases. Each phase needs to be done in a new terminal.
+The VMs need to be deployed in four phases. Each phase needs to be done in a new terminal.
 ## Phase 1
 ```
 cd ~/Projects/vistacore/ehmp/product
@@ -78,8 +78,30 @@ gradle deployVXSyncDev
 ```
 
 ## Phase 2
+```
 cd ~/Projects/vistacore/rdk/product
 source ../infrastructure/set.env.sh
 gradle deployjbpmdev
 gradle deployRdkDev
+```
 
+Sanity check: 
+```
+curl http://172.16.4.105:8888/resource/resourcedirectory
+{"data":{"link":[{"title":"resource-directory","href":"/resource/resourcedirectory","rel":"vha.read"},{"title":"healthcheck-healthy","href":"/resource/healthcheck/healthy","rel":"vha.read"},{"title":"healthcheck-detail-html","href":"/resource/healthcheck/detail/html","rel":"vha.read"},{"title":"healthcheck-checks","href":"/resource/healthcheck/checks","rel":"vha.read"}
+```
+
+## Phase 3
+```
+cd ~/Projects/vistacore/adk/product
+source ../infrastructure/set.env.sh
+gradle build
+```
+## Phase 4
+```
+cd ~/Projects/vistacore/ehmp-ui/product
+source ../infrastructure/set.env.sh
+gradle build deployehmp-uilocaldev
+```
+## Finish:
+https://172.16.1.150/ will be the eHMP deployment location where you can log-in. Firefox doesn't display the backdrop image; only Chrome does. Chrome may initially fail to connect because of TLS issues... you will need to log-into the ehmp-ui machine and yum upgrade. Login to Kodak or Panorama: mx1234;mx1234!!
