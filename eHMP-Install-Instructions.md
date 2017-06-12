@@ -105,3 +105,20 @@ gradle build deployehmp-uilocaldev
 ```
 ## Finish:
 https://172.16.1.150/ will be the eHMP deployment location where you can log-in. Firefox doesn't display the backdrop image; only Chrome does. Chrome may initially fail to connect because of TLS issues... you will need to log-into the ehmp-ui machine and yum upgrade. Login to Kodak or Panorama: mx1234;mx1234!!
+
+# Troubleshooting
+There WILL be many changes probably required for you to fully build this. Here are some tips:
+
+If you installed the latest version of softwares (Java, Gradle, etc.), you may need to adjust the set.env.sh files to point to the correct instances.
+
+If you fail to deploy a machine, destroy it by running gradle destroy{machine name w/o dev}. So reversing `gradle deployjbpmdev` is done via `gradle destroyjbpm`.
+
+To log into the created VMs, 
+```
+cd ~/Projects/vistacore/.chef/vms
+vagrant ssh {machine name in this directory without .vm extension}
+```
+
+If everything built, to check that all subsystems are working, go to https://172.16.1.150/resource/healthcheck/detail/html.
+
+
