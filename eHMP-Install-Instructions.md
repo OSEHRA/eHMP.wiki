@@ -4,7 +4,7 @@ You must do this either on Linux or MacOS. Do not use Windows! Known to work on 
 # Preparatory Steps
 * Install Chef-DK 0.18.30 (https://downloads.chef.io/chefdk/stable/0.18.30)
 * Install latest VirtualBox and Vagrant.
-* Download https://store.vistacore.us/repositories/filerepo/vistacore/workspace-setup/stripped-chefdk-config/0.1.0/stripped-chefdk-config-0.1.0.zip.
+* Download http://nexus.osehra.org:8081/nexus/content/repositories/filerepo/vistacore/workspace-setup/stripped-chefdk-config/0.1.0/stripped-chefdk-config-0.1.0.zip.
 * Download the eHMP operational branch (https://github.com/OSEHRA-Sandbox/eHMP/archive/eHMP_2.0m3_operational_branch.zip)
 * Make directory under home called "~/Projects/vistacore"
 * Unzip the eHMP operational branch into ~/Projects/vistacore
