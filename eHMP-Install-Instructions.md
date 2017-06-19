@@ -7,9 +7,9 @@ You must do this either on Linux or MacOS. Do not use Windows! Known to work on 
 * Download http://nexus.osehra.org:8081/nexus/content/repositories/filerepo/vistacore/workspace-setup/stripped-chefdk-config/0.1.0/stripped-chefdk-config-0.1.0.zip.
 * Download the eHMP operational branch (https://github.com/OSEHRA-Sandbox/eHMP/archive/eHMP_2.0m3_operational_branch.zip)
 * Make directory under home called "~/Projects/vistacore"
-* Unzip the eHMP operational branch into ~/Projects/vistacore
-* Unzip the chefdk config into ~/Projects/vistacore -> will create a directory called .chef
-* Add a knife.rb file in ~/Projects/vistacore/.chef that looks like this:
+* Unzip the eHMP operational branch into ~/Projects/vistacore. Once you do that, you will need to move all the contents of the folder "eHMP-eHMP_2.0m3_operational_branch" into ~/Projects/vistacore. The folders you should have are "adk  backbone-fetch-cache  cds  chef-repo  ehmp  ehmp-ui  jds-filter etc...".
+* Unzip the chefdk config into ~/Projects/vistacore -> will create a directory called .chef. There will be some __MACOSX folder after you unzip which you may remove if you wish.
+* Replace the knife.rb file in ~/Projects/vistacore/.chef with one that looks like this:
 
 ```
 current_dir = File.dirname(__FILE__)
