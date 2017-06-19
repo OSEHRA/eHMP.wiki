@@ -29,8 +29,9 @@ cookbook_path           [
   "#{ENV["HOME"]}/Projects/vistacore/chef-repo/machine_cookbooks"
 ]
 ```
-* cd into ~/Projects/vistacore
-* Run `sudo chef-client -o workstation --config ~/Projects/vistacore/.chef/knife.rb` This may repeatedly fail -- you will need to trace mac_os_x.rb/rhel.rb chef-repo/project_cookbooks/workstation/recipes/ or make a script for your own operating system.
+
+We need to get the proprietary components that can't be distributed with eHMP. You will place all of them into `~/Projects/vistacore/private_licenses/`
+
 * Download Backbone_sessionstorage.js latest revision (4) from https://gist.github.com/davemo/3875274 into file named ~/Projects/vistacore/private_licenses/bower/backbone-sessionStorage.
 * Download Highstock-4.2.5 from http://www.highcharts.com/download into ~/Projects/vistacore/private_licenses/bower/
 * Download Java jdk-8u92-linux-x64.tar.gz from: http://www.oracle.com/technetwork/java/javase/downloads/java-archive-javase8-2177648.html. You can download the latest, but you will need to modify some scripts. Place the file in ~/Projects/vistacore/private_licenses/java.
@@ -41,10 +42,10 @@ Your private_licenses folder should look like this:
 ```
 private_licenses
 ├── bower
-│   ├── backbone-sessionStorage
-│   └── Highstock-4.2.5.zip
+│   ├── backbone-sessionStorage
+│   └── Highstock-4.2.5.zip
 ├── java
-│   └── jdk-8u92-linux-x64.tar.gz
+│   └── jdk-8u92-linux-x64.tar.gz
 └── oracle
     ├── linux.x64_11gR2_database_1of2.zip
     ├── linux.x64_11gR2_database_2of2.zip
@@ -52,7 +53,8 @@ private_licenses
     └── oracle-xe-11.2.0-1.0.x86_64.rpm.zip
 ```
 
-
+* cd into ~/Projects/vistacore
+* Run `sudo chef-client -o workstation --config ~/Projects/vistacore/.chef/knife.rb` This may repeatedly fail -- you will need to trace mac_os_x.rb/rhel.rb in chef-repo/project_cookbooks/workstation/recipes/ or make a script for your own operating system.
 # Deploying each VM
 There are eight (8) VMs to be deployed:
 
