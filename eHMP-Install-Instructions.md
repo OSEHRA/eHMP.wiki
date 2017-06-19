@@ -9,7 +9,7 @@ You must do this either on Linux or MacOS. Do not use Windows! Known to work on 
 * Make directory under home called "~/Projects/vistacore"
 * Unzip the eHMP operational branch into ~/Projects/vistacore. Once you do that, you will need to move all the contents of the folder "eHMP-eHMP_2.0m3_operational_branch" into ~/Projects/vistacore. The folders you should have are "adk  backbone-fetch-cache  cds  chef-repo  ehmp  ehmp-ui  jds-filter etc...".
 * Unzip the chefdk config into ~/Projects/vistacore -> will create a directory called .chef. There will be some __MACOSX folder after you unzip which you may remove if you wish.
-* Replace the knife.rb file in ~/Projects/vistacore/.chef with one that looks like this:
+* Replace the `knife.rb` file in `~/Projects/vistacore/.chef` with one that looks like this:
 
 ```
 current_dir = File.dirname(__FILE__)
@@ -32,10 +32,10 @@ cookbook_path           [
 
 We need to get the proprietary components that can't be distributed with eHMP. You will place all of them into `~/Projects/vistacore/private_licenses/`
 
-* Download Backbone_sessionstorage.js latest revision (4) from https://gist.github.com/davemo/3875274 into file named ~/Projects/vistacore/private_licenses/bower/backbone-sessionStorage.
-* Download Highstock-4.2.5 from https://code.highcharts.com/zips/Highstock-4.2.5.zip into ~/Projects/vistacore/private_licenses/bower/
-* Download Java jdk-8u92-linux-x64.tar.gz from: http://www.oracle.com/technetwork/java/javase/downloads/java-archive-javase8-2177648.html. You can download the latest, but you will need to modify some scripts. Place the file in ~/Projects/vistacore/private_licenses/java.
-* Download Oracle express edition from: http://www.oracle.com/technetwork/database/database-technologies/express-edition/downloads/index.html; linux.x64_11gR2_database_1of2.zip and linux.x64_11gR2_database_2of2.zip from http://www.oracle.com/technetwork/database/enterprise-edition/downloads/index.html. Place all three files in ~/Projects/vistacore/private_licenses/oracle. Make sure to unzip oracle-xe-11.2.0-1.0.x86_64.rpm.zip.
+* Download Backbone_sessionstorage.js latest revision (4) from https://gist.github.com/davemo/3875274 into file named `~/Projects/vistacore/private_licenses/bower/backbone-sessionStorage`.
+* Download Highstock-4.2.5 from https://code.highcharts.com/zips/Highstock-4.2.5.zip into `~/Projects/vistacore/private_licenses/bower/`
+* Download Java jdk-8u92-linux-x64.tar.gz from: http://www.oracle.com/technetwork/java/javase/downloads/java-archive-javase8-2177648.html. You can download the latest, but you will need to modify some scripts. Place the file in `~/Projects/vistacore/private_licenses/java`.
+* Download Oracle express edition from: http://www.oracle.com/technetwork/database/database-technologies/express-edition/downloads/index.html; linux.x64_11gR2_database_1of2.zip and linux.x64_11gR2_database_2of2.zip from http://www.oracle.com/technetwork/database/enterprise-edition/downloads/index.html. Place all three files in `~/Projects/vistacore/private_licenses/oracle`. Make sure to unzip oracle-xe-11.2.0-1.0.x86_64.rpm.zip (You will need to move the rpm file down from the unzipped directory.)
 
 Your private_licenses folder should look like this:
 
