@@ -70,6 +70,14 @@ There are eight (8) VMs to be deployed:
 * ehmp-ui
 
 The VMs need to be deployed in four phases. Each phase needs to be done in a new terminal.
+## Phase 0
+Due to this bug: https://github.com/chef/chef-provisioning-vagrant/issues/39, you will need to run this command first:
+```
+cd ~/Projects/vistacore/ehmp/product
+source ../infrastructure/set.env.sh
+vagrant box add --name 'opscode-centos-6.5' http://nexus.osehra.org:8081/nexus/content/repositories/filerepo/third-party/program/opscode/centos/6.5/centos-6.5-provisionerless.box
+```
+
 ## Phase 1
 ```
 cd ~/Projects/vistacore/ehmp/product
