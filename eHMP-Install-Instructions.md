@@ -2,7 +2,7 @@
 You must do this either on Linux or MacOS. Do not use Windows! Known to work on macOS El-Capitain and Centos 6.9. Does not work on Fedora due to its use of dnf instead of yum which Chef doesn't support yet.
 
 # Preparatory Steps
-* Install Chef-DK 0.18.30 (https://downloads.chef.io/chefdk/stable/0.18.30). OTHER VERSIONS MAY NOT WORK!!! SERIOUSLY.
+* Install Chef-DK 0.18.30 (https://downloads.chef.io/chefdk/stable/0.18.30). OTHER VERSIONS MAY NOT WORK!!!
 * Install latest VirtualBox and Vagrant. Latest versions should be okay. Google around to see how to install it on CentOS/RHEL. Installation is pretty straight forward for macOS.
 * Download http://nexus.osehra.org:8081/nexus/content/repositories/filerepo/vistacore/workspace-setup/stripped-chefdk-config/0.1.0/stripped-chefdk-config-0.1.0.zip.
 * Download the eHMP operational branch (https://github.com/OSEHRA-Sandbox/eHMP/archive/eHMP_2.0m3_operational_branch.zip)
@@ -78,6 +78,11 @@ Due to this bug: https://github.com/chef/chef-provisioning-vagrant/issues/39, yo
 cd ~/Projects/vistacore/ehmp/product
 source ../infrastructure/set.env.sh
 vagrant box add --name 'opscode-centos-6.5' http://nexus.osehra.org:8081/nexus/content/repositories/filerepo/third-party/program/opscode/centos/6.5/centos-6.5-provisionerless.box
+```
+On CentOS/RHEL, the first sudo chef-client command locks up some scripts as root. You need to remote them
+
+```
+sudo rm -r ../../.chef/local-mode-cache
 ```
 
 ## Phase 1
