@@ -1,9 +1,9 @@
 # Install Instructions
-You must do this either on Linux or MacOS. Do not use Windows! Known to work on macOS El-Capatain and Centos 6.9.
+You must do this either on Linux or MacOS. Do not use Windows! Known to work on macOS El-Capatain and Centos 6.9. Does not work on Fedora due to its use of dnf instead of yum which Chef doesn't support yet.
 
 # Preparatory Steps
-* Install Chef-DK 0.18.30 (https://downloads.chef.io/chefdk/stable/0.18.30)
-* Install latest VirtualBox and Vagrant.
+* Install Chef-DK 0.18.30 (https://downloads.chef.io/chefdk/stable/0.18.30). OTHER VERSIONS MAY NOT WORK!!! SERIOUSLY.
+* Install latest VirtualBox and Vagrant. Latest versions should be okay.
 * Download http://nexus.osehra.org:8081/nexus/content/repositories/filerepo/vistacore/workspace-setup/stripped-chefdk-config/0.1.0/stripped-chefdk-config-0.1.0.zip.
 * Download the eHMP operational branch (https://github.com/OSEHRA-Sandbox/eHMP/archive/eHMP_2.0m3_operational_branch.zip)
 * Make directory under home called "~/Projects/vistacore"
@@ -34,6 +34,7 @@ We need to get the proprietary components that can't be distributed with eHMP. Y
 
 * Download Backbone_sessionstorage.js latest revision (4) from https://gist.github.com/davemo/3875274 into file named `~/Projects/vistacore/private_licenses/bower/backbone-sessionStorage`.
 * Download Highstock-4.2.5 from https://code.highcharts.com/zips/Highstock-4.2.5.zip into `~/Projects/vistacore/private_licenses/bower/`
+For the following three steps, you will need an Oracle account. In future versions, we will try to make sure that we have no proprietary components here.
 * Download Java jdk-8u92-linux-x64.tar.gz from: http://www.oracle.com/technetwork/java/javase/downloads/java-archive-javase8-2177648.html. You can download the latest, but you will need to modify some scripts. Place the file in `~/Projects/vistacore/private_licenses/java`.
 * Download Oracle express edition from: http://www.oracle.com/technetwork/database/database-technologies/express-edition/downloads/index.html; linux.x64_11gR2_database_1of2.zip and linux.x64_11gR2_database_2of2.zip from http://www.oracle.com/technetwork/database/enterprise-edition/downloads/index.html. Place all three files in `~/Projects/vistacore/private_licenses/oracle`. Make sure to unzip oracle-xe-11.2.0-1.0.x86_64.rpm.zip (You will need to move the rpm file down from the unzipped directory.)
 
@@ -54,7 +55,7 @@ private_licenses
 ```
 
 * cd into ~/Projects/vistacore
-* Run `sudo chef-client -o workstation --config ~/Projects/vistacore/.chef/knife.rb` This may repeatedly fail -- you will need to trace mac_os_x.rb/rhel.rb in chef-repo/project_cookbooks/workstation/recipes/ or make a script for your own operating system.
+* Run `sudo chef-client -o workstation --config ~/Projects/vistacore/.chef/knife.rb`. On RHEL/CentOS, this will fail initially because sudo does not export $HOME by default, which you need it to do. Fix that by following this link: http://laviefrugale.blogspot.com/2012/10/sudo-s-on-rhel-6-doesn-preserve-home.html. For other reasons, this will repeatedly fail -- you will need to trace mac_os_x.rb/rhel.rb in chef-repo/project_cookbooks/workstation/recipes/ or make a script for your own operating system.
 # Deploying each VM
 There are eight (8) VMs to be deployed:
 
