@@ -79,14 +79,19 @@ cd ~/Projects/vistacore/ehmp/product
 source ../infrastructure/set.env.sh
 vagrant box add --name 'opscode-centos-6.5' http://nexus.osehra.org:8081/nexus/content/repositories/filerepo/third-party/program/opscode/centos/6.5/centos-6.5-provisionerless.box
 ```
-On CentOS/RHEL, the first sudo chef-client command locks up some scripts as root. You need to remote them
+On CentOS/RHEL, the first sudo chef-client command locks up some scripts as root. You need to remove them
 
 ```
 sudo rm -r ../../.chef/local-mode-cache
 ```
 
+For the same reason, do this:
+```
+sudo chown -R $USER:$USER ~/.npm/
+```
+
 ## Phase 1
-The first two may fail with `iptables-restore: unable to initialize table 'nat'`. That's okay to ignore.
+The first two gradle commands may fail with `iptables-restore: unable to initialize table 'nat'`. That's okay to ignore.
 ```
 cd ~/Projects/vistacore/ehmp/product
 source ../infrastructure/set.env.sh
