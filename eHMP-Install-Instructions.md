@@ -86,6 +86,7 @@ sudo rm -r ../../.chef/local-mode-cache
 ```
 
 ## Phase 1
+The first two may fail with `iptables-restore: unable to initialize table 'nat'`. That's okay to ignore.
 ```
 cd ~/Projects/vistacore/ehmp/product
 source ../infrastructure/set.env.sh
