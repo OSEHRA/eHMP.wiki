@@ -106,8 +106,8 @@ gradle deployVXSyncDev
 ```
 cd ~/Projects/vistacore/rdk/product
 source ../infrastructure/set.env.sh
-gradle deployjbpmdev
 gradle deployRdkDev
+gradle deployjbpmdev
 ```
 
 Sanity check: 
@@ -118,15 +118,21 @@ curl http://172.16.4.105:8888/resource/resourcedirectory
 
 ## Phase 3
 ```
+curl -o- https://raw.githubusercontent.com/creationix/nvm/v0.33.2/install.sh | bash
+# (open new terminal)
+nvm install 6
+nvm use 6
 cd ~/Projects/vistacore/adk/product
 source ../infrastructure/set.env.sh
 gradle build
+nvm use system
 ```
 ## Phase 4
 ```
 cd ~/Projects/vistacore/ehmp-ui/product
 source ../infrastructure/set.env.sh
-gradle build deployehmp-uilocaldev
+gradle build 
+gradle deployehmp-uilocaldev
 ```
 ## Finish:
 https://172.16.1.150/ will be the eHMP deployment location where you can log-in. Firefox doesn't display the backdrop image; only Chrome does. Chrome may initially fail to connect because of TLS issues... you will need to log-into the ehmp-ui machine and yum upgrade. Login to Kodak or Panorama: mx1234;mx1234!!
