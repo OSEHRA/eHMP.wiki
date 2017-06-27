@@ -1,5 +1,5 @@
 # Install Instructions
-You must do this either on Linux or MacOS. Do not use Windows! Known to work on macOS El-Capitain and Centos 6.9. Does not work on Fedora due to its use of dnf instead of yum which Chef doesn't support yet.
+You must do this either on Linux or MacOS. Do not use Windows! Known to work on macOS El-Capitain, Centos 6.9 and Centos 7.3. Does not work on Fedora due to its use of dnf instead of yum which Chef doesn't support yet.
 
 # Preparatory Steps
 * Install Chef-DK 0.18.30 (https://downloads.chef.io/chefdk/stable/0.18.30). OTHER VERSIONS MAY NOT WORK!!!
