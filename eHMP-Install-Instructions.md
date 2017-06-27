@@ -91,7 +91,8 @@ sudo chown -R $USER:$USER ~/.npm/
 ```
 
 ## Phase 1
-The first two gradle commands may fail with `iptables-restore: unable to initialize table 'nat'`. That's okay to ignore.
+The first two gradle commands may fail with `iptables-restore: unable to initialize table 'nat'`. If that happens, you need to start over by destroying the machine using `gradle destroyKodak` or `gradle destroyPanorama` and redeploy it. It's really annoying, yes, as these are the two longest deployments.
+
 ```
 cd ~/Projects/vistacore/ehmp/product
 source ../infrastructure/set.env.sh
@@ -131,8 +132,12 @@ nvm use system
 ```
 cd ~/Projects/vistacore/ehmp-ui/product
 source ../infrastructure/set.env.sh
-gradle build 
+gradle build
 gradle deployehmp-uilocaldev
+cd ../../.chef/vms
+vagrant ssh ehmp-ui-sam-master
+sudo yum update -y nss*
+sudo service httpd reload
 ```
 ## Finish:
 https://172.16.1.150/ will be the eHMP deployment location where you can log-in. Firefox doesn't display the backdrop image; only Chrome does. Chrome may initially fail to connect because of TLS issues... you will need to log-into the ehmp-ui machine and yum upgrade. Login to Kodak or Panorama: mx1234;mx1234!!
