@@ -95,6 +95,13 @@ For the same reason, do this:
 sudo chown -R $USER:$USER ~/.npm/
 ```
 
+There is a tiny problem with the repo: I can't seem to be able to commit chef-rewind. So here's how to get it:
+```
+cd ~/Projects/vistacore/chef-repo/third_party_cookbooks/chef-rewind/
+git clone https://github.com/thommay/chef-rewind .
+chef gem build chef-rewind.gemspec
+```
+
 ## Phase 1
 The first two gradle commands may fail with `iptables-restore: unable to initialize table 'nat'`. If that happens, you need to start over by destroying the machine using `gradle destroyKodak` or `gradle destroyPanorama` and redeploy it. It's really annoying, yes, as these are the two longest deployments.
 
