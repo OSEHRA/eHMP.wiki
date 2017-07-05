@@ -92,7 +92,9 @@ sudo rm -r ../../.chef/local-mode-cache
 
 For the same reason, do this:
 ```
-sudo chown -R $USER:$USER ~/.npm/
+sudo chown -R $USER:$USER ~/.npm
+sudo chown -R $USER:$USER ~/.gem
+sudo chown -R $USER:$USER ~/Projects/vistacore/chef-repo/nodes
 ```
 
 There is a tiny problem with the repo: I can't seem to be able to commit chef-rewind. So here's how to get it:
