@@ -134,7 +134,7 @@ curl http://172.16.4.105:8888/resource/resourcedirectory
 ## Phase 3
 We have a Catch-22 problem. eHMP uses node 0.10--which is so old. Some of the dependencies it uses only work on node 6 (judging by ECMAScript 6 inside of them). So you will have to switch back and forth between node versions. That's why we use nvm.
 
-During `gradle build`, you will have many issues with getting compass to run. I think some of these are due to `set.env.sh` pointing the GEM_HOME to the wrong directory (it's .gems not .aidk_gems). Fixing that may help.
+If your workstation machine is CentOS/RHEL, you need to change GEM_HOME in set.env.sh to use .gems not .aidk_gems. If you don't do that, you will find that gradle can't find `compass`.
 ```
 curl -o- https://raw.githubusercontent.com/creationix/nvm/v0.33.2/install.sh | bash
 # (open new terminal)
@@ -146,6 +146,7 @@ gradle build
 nvm use system
 ```
 ## Phase 4
+If your workstation machine is CentOS/RHEL, you need to change GEM_HOME in set.env.sh to use .gems not .aidk_gems. If you don't do that, you will find that gradle can't find `compass`.
 ```
 cd ~/Projects/vistacore/ehmp-ui/product
 source ../infrastructure/set.env.sh
