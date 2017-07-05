@@ -55,6 +55,11 @@ private_licenses
     ├── oracle-xe-11.2.0-1.0.x86_64.rpm
     └── oracle-xe-11.2.0-1.0.x86_64.rpm.zip
 ```
+
+* Create the /opt/private_licenses symlink
+```
+sudo ln -s ~/Projects/vistacore/private_licenses /opt/private_licenses
+```
 * On CentOS/RHEL: `sudo yum install -y gcc ruby-devel zlib-devel` for the ruby nokogiri gem.
 * cd into ~/Projects/vistacore
 * Run `sudo chef-client -o workstation --config ~/Projects/vistacore/.chef/knife.rb`. On RHEL/CentOS, this will fail initially because sudo does not export $HOME by default, which you need it to do. Fix that by following this link: http://laviefrugale.blogspot.com/2012/10/sudo-s-on-rhel-6-doesn-preserve-home.html. For other reasons, this will repeatedly fail -- you will need to trace mac_os_x.rb/rhel.rb in chef-repo/project_cookbooks/workstation/recipes/ or make a script for your own operating system.
