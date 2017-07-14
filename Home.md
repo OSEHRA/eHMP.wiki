@@ -56,14 +56,14 @@ eHMP Software Inventory for 2.0 Overall Version
 
 | Software Package | Version | Format | Why is it needed? |
 | ---------------- | ------- | -------| ----------------- |
-| +ADK              | 1.3     | gzip   | ADK               |
+| +ADK             | 1.3     | gzip   | ADK               |
 | HTTPD/Apache     | 2.2.15  | gzip   | Main Web Server   |
 | Tomcat           | 8.0.20  | gzip   | CDS Web Server    |
 | Beanstalk        | 1.9.2   | gzip   | Queue for vxsync  |
 | Bluepill         | 2.2.2   | gem    | Monitor and start processes and vxsync and rdk |
 | Caché            | 2014.1.3.775 | rpm | JDS/pJDS        |
-| +Vxsync           | 2.0     | zip    | vxsync            |
-| +Ehmp-ui          | 2.0     | zip    | HTML/CSS/JS (? is this seprate from ADK) |
+| +Vxsync          | 2.0     | zip    | vxsync            |
+| +Ehmp-ui         | 2.0     | zip    | HTML/CSS/JS (? is this seprate from ADK) |
 | Elasticsearch    | 1.4.4   | zip/gzip | Logging         |
 | Java             | 1.7.0.79| gzip   | vxsync to jMeadows and HDR-CDS |
 | JBoss EAP        | 6.4.0   | zip    | Java EE Runtime for jBPM |
@@ -73,9 +73,9 @@ eHMP Software Inventory for 2.0 Overall Version
 | Node.js          | 0.10.29 | tar.gz | vxsync/rdk runtime; adk development environment |
 | OpenCDS          | 2.1     | zip    | CDS System        |
 | Oracle           | 11.2    | zip    | Database for jBPM |
-| +RDK              | 1.2     | zip    | RDK               |
+| +RDK             | 1.2     | zip    | RDK               |
 | SOLR             | 5.1     | zip    | Search JDS Data   |
-| +HMP              | 2.0 \* 2 | KIDS   | VistA Patch       |
+| +HMP             | 2.0 \* 2 | KIDS   | VistA Patch       |
 
 
 List of ports and communication directions
@@ -92,6 +92,26 @@ List of ports and communication directions
 | vxsync         | 5000, 8080, 9000, 9090 | rdk (incoming), all others execpt ehmp-ui (outgoing)|
 | rdk            | 7777, 8888, 9999 | ehmp-ui (incoming), all others (outgoing) |
 | ehmp-ui        | 80, 443         | Public UI Endpoint (80 isn't configured properly) |
+
+List of VistA Patches for eHMP 1.2 and 2.0
+------------------------------------------
+
+| eHMP Version | Patch Name | Patch File | Patch Type | Patch Location |
+| ------------ | ---------- | ---------- | ---------- | -------------- |
+| 1.2 (prereq) | HMP PREREQUISITE BUNDLE 2.0 v2.9 | HMP_PREREQ_BUNDLE_2-0.KID	| MultiBuild | http://foia-vista.osehra.org/Patches_By_Application/HMP-ENTERPRISE%20HEALTH%20MANAGEMENT%20PLATFORM/HMP_PREREQ_BUNDLE_2-0.KID|
+| 1.2 (main)   | HMP 2.0    | HMP_2-0.KIDs | Single Build | http://foia-vista.osehra.org/Patches_By_Application/HMP-ENTERPRISE%20HEALTH%20MANAGEMENT%20PLATFORM/HMP_2-0.KIDs |
+| 1.2 (maint)  | HMP*2.0*1  | HMP-2_SEQ-1_PAT-1.KIDS | Single Build | http://foia-vista.osehra.org/Patches_By_Application/HMP-ENTERPRISE%20HEALTH%20MANAGEMENT%20PLATFORM/HMP-2_SEQ-1_PAT-1.KIDS |
+| 1.2 (maint)  | HMP*2.0*6  | HMP-2_SEQ-4_PAT-6.KIDS | Single Build | http://foia-vista.osehra.org/Patches_By_Application/HMP-ENTERPRISE%20HEALTH%20MANAGEMENT%20PLATFORM/HMP-2_SEQ-4_PAT-6.KIDS |
+| 2.0 (main)   | HMP_MULTIBUILD*2.0*2 | HMP_MULTIBUILD_2-0_P02.KID | MultiBuild | http://foia-vista.osehra.org/Patches_By_Application/HMP-ENTERPRISE%20HEALTH%20MANAGEMENT%20PLATFORM/HMP_MULTIBUILD_2-0_P02.KID |
+| 2.0 (maint)  | HMP*2.0*8  | HMP-2_SEQ-7_PAT-8.KIDS | Single Build | http://foia-vista.osehra.org/Patches_By_Application/HMP-ENTERPRISE%20HEALTH%20MANAGEMENT%20PLATFORM/HMP-2_SEQ-7_PAT-8.KIDS |
+| 2.0 (maint)  | HMP*2.0*3  | HMP-2_SEQ-9_PAT-3.KIDS | Single Build | http://foia-vista.osehra.org/Patches_By_Application/HMP-ENTERPRISE%20HEALTH%20MANAGEMENT%20PLATFORM/HMP-2_SEQ-9_PAT-3.KIDS |
+
+Components of Multibuilds
+
+| MultiBuild | Component Patches |
+| ---------- | ----------------- |
+| HMP_PREREQ_BUNDLE_2-0.KID  | MD*1.0*38, OR*3.0*390, PSB*3.0*79, TIU*1.0*106, GMRC*3.0*80, USR*1.0*37, TIU*1.0*298 |
+| HMP_MULTIBUILD_2-0_P02.KID | DG*5.3*921, MC*2.3*47, GMRV*5.0*32, PSB*3.0*95, PSS*1.0*197, OR*3.0*421, HMP*2.0*2 |
 
 List of Users
 -------------
