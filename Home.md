@@ -28,6 +28,31 @@ List of minimum eHMP Machines
 
 In a production setting, the "mocks" machine will really only host SOLR, and PJDS and JDS will be deployed to separate machines.
 
+List of eHMP Machines actually deployed in the VA
+-------------------------------------------------
+All machines run RHEL 6.7.
+
+| Machine Config (RAM/HDD (GB)/CPUs)| Machine Use |
+| -------------- | ------------- |
+| 16/130/8       | EHMP-UI Apache Proxy Services to RDK (known in the code as the Load Balancer or Proxy)|
+| 16/130/4       | EHMP-UI ADK |
+| 16/130/8       | RDK 1       |
+| 16/130/8       | RDK 2       |
+| 20/850/12      | vxSync      |
+| 16/1000/8      | JDS         |
+| 16/500/8       | pJDS        |
+| 16/1000/8      | Solr        |
+| 16/500/8       | Auditing (Elasticsearch and Kabana) |
+| 16/300/8       | Mointoring (ditto) |
+| 16/130/8       | CDS Invocation |
+| 16/130/8       | CDS Dashboard |
+| 16/200/8       | CDS OpenCDS |
+| 16/500/8       | CDS MongoDB |
+| 16/500/8       | jBPM on Oracle |
+
+
+
+
 List of ports and communication directions
 ------------------------------------------
 ? means I am not sure if the specific end point is correct (I = Sam Habiel).
