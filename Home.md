@@ -50,7 +50,32 @@ All machines run RHEL 6.7.
 | 16/500/8       | CDS MongoDB |
 | 16/500/8       | jBPM on Oracle |
 
+eHMP Software Inventory for 2.0 Overall Version
+-----------------------------------------------
+\+ Means that the component is part of eHMP itself, and is not external software.
 
+| Software Package | Version | Format | Why is it needed? |
+| ---------------- | ------- | -------| ----------------- |
+| +ADK              | 1.3     | gzip   | ADK               |
+| HTTPD/Apache     | 2.2.15  | gzip   | Main Web Server   |
+| Tomcat           | 8.0.20  | gzip   | CDS Web Server    |
+| Beanstalk        | 1.9.2   | gzip   | Queue for vxsync  |
+| Bluepill         | 2.2.2   | gem    | Monitor and start processes and vxsync and rdk |
+| Caché            | 2014.1.3.775 | rpm | JDS/pJDS        |
+| +Vxsync           | 2.0     | zip    | vxsync            |
+| +Ehmp-ui          | 2.0     | zip    | HTML/CSS/JS (? is this seprate from ADK) |
+| Elasticsearch    | 1.4.4   | zip/gzip | Logging         |
+| Java             | 1.7.0.79| gzip   | vxsync to jMeadows and HDR-CDS |
+| JBoss EAP        | 6.4.0   | zip    | Java EE Runtime for jBPM |
+| jBPM             | 6.1     | zip    | Business Activity Management Framework |
+| Kibana           | 4.0.0   | gzip   | Graphical Display for Elastic Search Data |
+| MongoDB          | 3.0.6   | gzip   | CDS Database      |
+| Node.js          | 0.10.29 | tar.gz | vxsync/rdk runtime; adk development environment |
+| OpenCDS          | 2.1     | zip    | CDS System        |
+| Oracle           | 11.2    | zip    | Database for jBPM |
+| +RDK              | 1.2     | zip    | RDK               |
+| SOLR             | 5.1     | zip    | Search JDS Data   |
+| +HMP              | 2.0 \* 2 | KIDS   | VistA Patch       |
 
 
 List of ports and communication directions
