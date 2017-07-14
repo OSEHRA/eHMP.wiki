@@ -1,0 +1,80 @@
+List of minimum eHMP Machines
+-----------------------------
+| Machine Name  | Hosted Services | Purpose  | Unredacted Demo IP Address |
+| ------------- | ------------- | ---------- | -------------------------- |
+| vista-panorama| VistA       | VistA Instance | 172.16.2.101 |
+| vista-kodak   | VistA         | VistA Instance | 10.2.2.102 |
+| mocks         | vix, hdr, mvi, vhic, jmeadows, pgd, ssoi, vler, solr | Provides Solr + Mocks Services | 172.16.4.205 |
+| jds           | PJDS, JDS     | Provides Permissions JDS and regular JDS services | 172.16.2.110 |
+| jbpm          | BPM           | Provides workflow configuration services | 172.16.4.208 |
+| vxsync        | vxsync        | Pulls all data together for uniform presentation | 172.16.3.6 |
+| rdk           | rdk           | Web Services implementation for the ehmp-ui | 172.16.4.105 |
+| ehmp-ui       | webserver, adk, proxy | Provides UI; Serves assets; redirects calls to /resource/xxx to rdk | 172.16.4.150 |
+
+In a production setting, the "mocks" machine will really only host SOLR, and PJDS and JDS will be deployed to separate machines.
+
+List of eHMP Machines actually deployed in the VA
+-------------------------------------------------
+All machines run RHEL 6.7.
+
+| Machine Config (RAM/HDD (GB)/CPUs)| Machine Use |
+| -------------- | ------------- |
+| 16/130/8       | EHMP-UI Apache Proxy Services to RDK (known in the code as the Load Balancer or Proxy)|
+| 16/130/4       | EHMP-UI ADK |
+| 16/130/8       | RDK 1       |
+| 16/130/8       | RDK 2       |
+| 20/850/12      | vxSync      |
+| 16/1000/8      | JDS         |
+| 16/500/8       | pJDS        |
+| 16/1000/8      | Solr        |
+| 16/500/8       | Auditing (Elasticsearch and Kabana) |
+| 16/300/8       | Mointoring (ditto) |
+| 16/130/8       | CDS Invocation |
+| 16/130/8       | CDS Dashboard |
+| 16/200/8       | CDS OpenCDS |
+| 16/500/8       | CDS MongoDB |
+| 16/500/8       | jBPM on Oracle |
+
+eHMP Software Inventory for 2.0 Overall Version
+-----------------------------------------------
+\+ Means that the component is part of eHMP itself, and is not external software.
+
+| Software Package | Version | Format | Why is it needed? |
+| ---------------- | ------- | -------| ----------------- |
+| +ADK             | 1.3     | gzip   | ADK               |
+| HTTPD/Apache     | 2.2.15  | gzip   | Main Web Server   |
+| Tomcat           | 8.0.20  | gzip   | CDS Web Server    |
+| Beanstalk        | 1.9.2   | gzip   | Queue for vxsync  |
+| Bluepill         | 2.2.2   | gem    | Monitor and start processes and vxsync and rdk |
+| Caché            | 2014.1.3.775 | rpm | JDS/pJDS        |
+| +Vxsync          | 2.0     | zip    | vxsync            |
+| +Ehmp-ui         | 2.0     | zip    | HTML/CSS/JS (? is this seprate from ADK) |
+| Elasticsearch    | 1.4.4   | zip/gzip | Logging         |
+| Java             | 1.7.0.79| gzip   | vxsync to jMeadows and HDR-CDS |
+| JBoss EAP        | 6.4.0   | zip    | Java EE Runtime for jBPM |
+| jBPM             | 6.1     | zip    | Business Activity Management Framework |
+| Kibana           | 4.0.0   | gzip   | Graphical Display for Elastic Search Data |
+| MongoDB          | 3.0.6   | gzip   | CDS Database      |
+| Node.js          | 0.10.29 | tar.gz | vxsync/rdk runtime; adk development environment |
+| OpenCDS          | 2.1     | zip    | CDS System        |
+| Oracle           | 11.2    | zip    | Database for jBPM |
+| +RDK             | 1.2     | zip    | RDK               |
+| SOLR             | 5.1     | zip    | Search JDS Data   |
+| +HMP             | 2.0 \* 2 | KIDS   | VistA Patch       |
+
+
+List of ports and communication directions
+------------------------------------------
+? means I am not sure if the specific end point is correct (I = Sam Habiel).
+
+| Machine Name   | Ports           | Endpoints        |
+| -------------- | --------------- | ---------------- |
+| vista-panorama | 9210            | Public (RPC Broker) |
+| vista-kodak    | 9210            | ditto            |
+| mocks          | Solr: 8983, 2181; hdr, mvi vhic: 8896; jmeadows, pgd ssoi, vler: 80; vix: 8099| rdk?, vxsync |
+| jds            | 9080, 9082      | rdk?, vxsync      |
+| jbpm           | 8080, 1521      | rdk, vxsync       |
+| vxsync         | 5000, 8080, 9000, 9090 | rdk (incoming), all others execpt ehmp-ui (outgoing)|
+| rdk            | 7777, 8888, 9999 | ehmp-ui (incoming), all others (outgoing) |
+| ehmp-ui        | 80, 443         | Public UI Endpoint (80 isn't configured properly) |
+
