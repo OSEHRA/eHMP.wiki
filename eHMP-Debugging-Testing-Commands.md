@@ -41,3 +41,11 @@ JDS can be cold started (listeners etc) using `D GO^VPRJRCL`.
 
 To check that JDS is running curl http://jds-ip:9080/ping.
 
+## Solr Checking
+Sometimes, individual patients do not make it to Solr. Here's how to check. On the vxsync machine, you can check the contents of the solr index:
+```
+./check_solr.sh -startdate -s 20160801000000 -e 20160816000000
+```
+To resync a single patient to solr, do this:
+```
+./solr-reindex.sh -p "<vista site hash;patient dfn>"
