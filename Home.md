@@ -139,3 +139,8 @@ The following users have been tested to run on VistA instance. Most of them work
 | PHARMACIST,EIGHT|PHA1234         | PHA1234!!         |
 | TDNURSE,ONE    | 1TDNURSE        | TDNURSE1          |
 | USER,FMQL      | QLFM1234        | QLFM1234!!        |
+
+## Menus and Security Keys
+
+* Context: HMP UI CONTEXT
+* Key: Only one: HMPADMIN to access menu HMPMGR.
