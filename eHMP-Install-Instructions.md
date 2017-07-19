@@ -150,13 +150,20 @@ If your workstation machine is CentOS/RHEL, you need to change GEM_HOME in set.e
 ```
 curl -o- https://raw.githubusercontent.com/creationix/nvm/v0.33.2/install.sh | bash
 # (open new terminal)
-nvm install 6
-nvm use 6
 cd ~/Projects/vistacore/adk/product
 source ../infrastructure/set.env.sh
+nvm install 6
+nvm use 6
 gradle build
 nvm use system
 ```
+Another problem which is far harder to fix: `gradle build` is supposed to generate two files called vendor.css and adk.css. It turns out that compass on certain platforms (in my case CentOS 7) segfaults. You can verify this for yourself to see if it happens to you:
+```
+cd ~/Projects/vistacore/adk/product/production
+grunt compass
+```
+You are supposed to see about 5 lines showing the generated files. Instead, you may see a big memory dump. If this happens to you, you need to grab vendor.css and adk.css from somewhere else. A suggested location: https://ehmp-ui.usgovvirginia.cloudapp.usgovcloudapi.net/_assets/css/vendor.css and https://ehmp-ui.usgovvirginia.cloudapp.usgovcloudapi.net/_assets/css/adk.css. Place them in `~/Projects/vistacore/adk/product/production/_assets/css/`.
+
 ## Phase 4
 If your workstation machine is CentOS/RHEL, you need to change GEM_HOME in set.env.sh to use .gems not .aidk_gems. If you don't do that, you will find that gradle can't find `compass`.
 ```
