@@ -169,7 +169,9 @@ If your workstation machine is CentOS/RHEL, you need to change GEM_HOME in set.e
 ```
 cd ~/Projects/vistacore/ehmp-ui/product
 source ../infrastructure/set.env.sh
+nvm use 6
 gradle build
+nvm use system
 gradle deployehmp-uilocaldev
 cd ../../.chef/vms
 vagrant ssh ehmp-ui-sam-master
