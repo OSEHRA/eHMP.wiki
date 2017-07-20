@@ -165,6 +165,8 @@ You are supposed to see about 5 lines showing the generated files. Instead, you 
 
 ## Phase 4
 If your workstation machine is CentOS/RHEL, you need to change GEM_HOME in set.env.sh to use .gems not .aidk_gems. If you don't do that, you will find that gradle can't find `compass`.
+
+Theoretically, you should be done after `gradle deployehmp-uilocaldev`, but the crypto libraries in the generated machine are outdated--it turns out that Google Chrome/Chromium can't connect. To fix that you need to login to that specific machine and update the Netscape Security Libraries (now maintained by Mozilla) using yum.
 ```
 cd ~/Projects/vistacore/ehmp-ui/product
 source ../infrastructure/set.env.sh
