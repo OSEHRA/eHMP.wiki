@@ -2,7 +2,7 @@
 You must do this either on Linux or MacOS. Do not use Windows! Known to work on macOS El-Capitain, Centos 6.9 and Centos 7.3. Does not work on Fedora due to its use of dnf instead of yum which Chef doesn't support yet.
 
 # Preparatory Steps
-* For VirtualBox, run yum update -y to update the file system and reboot.
+* If you are on CentOS, for VirtualBox to compile the native modules, update the kernel using 'yum update -y' to get to the file system and reboot.
 * Install Chef-DK 0.18.30 (https://downloads.chef.io/chefdk/stable/0.18.30). OTHER VERSIONS MAY NOT WORK. (Direct link for RHEL/CentOS 7: https://packages.chef.io/files/stable/chefdk/0.18.30/el/7/chefdk-0.18.30-1.el7.x86_64.rpm).
 * Install latest VirtualBox and Vagrant. Latest versions should be okay. Google around to see how to install it on CentOS/RHEL. Installation is pretty straight forward for macOS. Installing Vagrant rpm is straightforward. Follow this guide to install VirtualBox on Centos 7: https://wiki.centos.org/HowTos/Virtualization/VirtualBox. In my testing, I installed VirtualBox 5.1. Pay attention to any warnings about compiling the kernel module. You need to resolve them before moving forward. If you do not, either VirtualBox won't work; or you won't be able to generate network interfaces and the chef-client will seem like it's hanging.
 * Download http://nexus.osehra.org:8081/nexus/content/repositories/filerepo/vistacore/workspace-setup/stripped-chefdk-config/0.1.0/stripped-chefdk-config-0.1.0.zip.
@@ -18,7 +18,6 @@ log_level                :info
 log_location             STDOUT
 node_name                "deploy"
 client_key               "#{current_dir}/deploy.pem"
-chef_server_url          "https://pantry.vistacore.us/organizations/vistacore"
 ssl_verify_mode          :verify_none 
 cache_type               'BasicFile'
 cache_options( :path => "#{ENV['HOME']}/chef-repo/.chef/checksums" )
