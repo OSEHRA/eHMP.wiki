@@ -10,7 +10,6 @@ There are five main steps to adding a VistA instance to eHMP:
  * Obtain VistA information, add subscriptions, set-up context
  * Add the VistA instance to RDK
  * Add the VistA instance to vx-sync
- * Add the first Access Control Coordinator VistA user to pJDS.
 
 ## Install the VistA Patches needed for eHMP
 Depending on which version of eHMP you have deployed, you will need to install
