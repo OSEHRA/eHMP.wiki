@@ -179,8 +179,9 @@ vagrant ssh ehmp-ui-sam-master
 sudo yum update -y nss*
 sudo service httpd reload
 ```
-## Finish:
-https://172.16.1.150/ will be the eHMP deployment location where you can log-in. Firefox doesn't display the backdrop image; only Chrome does. Chrome may initially fail to connect because of TLS issues... you will need to log-into the ehmp-ui machine and yum upgrade. Login to Kodak or Panorama: mx1234;mx1234!!
+## Finish
+https://172.16.1.150/ will be the eHMP deployment location where you can log-in. Firefox doesn't display the backdrop image; only Chrome does. Chrome may initially fail to connect because of TLS issues... you will need to log-into the ehmp-ui machine and yum upgrade. Use any of the published users below to log-in.
+
 List of Users
 -------------
 
@@ -223,5 +224,3 @@ vagrant ssh {machine name in this directory without .vm extension}
 ```
 
 If everything built, to check that all subsystems are working, go to https://172.16.1.150/resource/healthcheck/detail/html.
-
-
