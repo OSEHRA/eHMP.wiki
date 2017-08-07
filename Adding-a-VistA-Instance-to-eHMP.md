@@ -143,6 +143,11 @@ and ready to use:
  * VistA instance RPC New Style Broker Port
  * DUZ of an active user to use as the 'Access Control Coordinator'.
 
+FYI: One more item to keep in mind--there is a menu to check the HMP sync
+status of patients and various other statistics. It's [HMPMGR] and is protected
+by security key `HMPADMIN`.
+
+
 ## Add the VistA instance to RDK
 Once you have your VistA instance configured and ready, it's time to add it to
 the RDK.
@@ -340,39 +345,219 @@ You may now log into eHMP. You cannot view patients yet, but you can search for
 patients and give access to other users.
 
 
-## Menus and Security Keys
+## Adding a VistA Instance to vx-Sync
+Setting up a VistA instance in vx-sync is actually harder than the RDK. Here's a
+summary to get us an idea of what we have to do:
 
-* Context: HMP UI CONTEXT
-* Key: Only one: HMPADMIN to access menu HMPMGR.
+1. There are two copies of the worker_config.json, one in /opt/vxsync_client; 
+and in /opt/vxsync_vista. You need to make the changes to both of them--or just
+one and copy it over. You need to do the following:
+  * Add a VistA instance to vxsync.vistaSites
+  * Add a subscribe-request array entry for that VistA instance to vxsync.handlerProfiles.primary
+  * Add a subscribe-request entry as a empty object to vxsync.beanstalk.jobTypes
+  * Add data-poller and subscript-request array entries to vxsync['error-processing'].profiles['catastrophic-recovery'].jobTypes
+2. Create a pollerHost-{site-hash}.sh file.
+3. Add the new poller host to /etc/bluepill/vxsync_vista.pill.
+4. Re-start vxSync.
+5. Start Operational Data Sync (ODS)
+6. Wait until this finishes.
 
-# Adding a host to vxsync
-These instructions come from the eHMP documentation. I am pretty sure they are incomplete--as they only cover how to do it for vxsync. I think you have to do it for rdk too. I will add that part later when I figure out how to do it.
+A few notes for interpreting the following examples:
 
-1. To worker_config.json, add a new host like this:
+ * Make sure to test connectivity to VistA like we did with the RDK with
+   netcat. It doesn't help if the configuration is perfect but you can't
+   connect to VistA.
+ * JSON files are easy to get wrong when hand-editing them. Make sure you use
+   python -m json.tool to check the syntax.
+ * All the examples below use 'FA5A' for the site hash, since this was the
+   system name we are using for the documentation. Make sure that when copying
+   the examples to change FA5A to the correct hash. Access/Verify codes, IP
+   addresses, ports, and Station Number for VistA also need to be modified.
+
+### Step 1: worker_config.json changes
+In /opt/vxsync_vista, edit worker_config.json and make the following changes:
+
+Add a VistA instance to vxsync.vistaSites:
 ```
-<<vista_site_hash>> = { 
-  name: "name",
-  host: "host ip",
-  mockHost: "127.0.0.1",
-  port: vista xwb rpc port number,
-  accessCode: proxy user access code (in example system, it's ep1234),
-  verifyCode: proxy user verify code (in example system, it's ep1234!!),
-  localIP: "127.0.0.1",
-  stationNumber: vista station number,
-  localAddress: "localhost",
-  connectTimeout: <appropriate value based on other configs>,
-  sendTimeout: <ditto>
-  }
+        "FA5A": {
+          "name": "VXVISTA.ORG",
+          "host": "172.16.3.1",
+          "port": 9999,
+          "accessCode": "EP1234",
+          "verifyCode": "eP1234!!",
+          "localIP": "127.0.0.1",
+          "stationNumber": "100",
+          "localAddress": "localhost",
+          "connectTimeout": 3000,
+          "sendTimeout": 20000
+      }
 ```
 
-2. Add VistA to blacklist
-3. Add VistA to primary handler profiles
-4. Add VistA to beanstalk job types
-5. Copy /opt/vxsync/poller_host.sh from an existing one, and add one, and change the port number to the next available port.
-6. Run validate_config.sh
-7. Add new poller_host to /etc/bluepill/vxsync.pill
-8. Stop vxsync
-9. Make sure worker_config is correct by running validate_config.sh again. Ignore osync and RDK missing vista sites in config.
-10. Start vxsync
-11. Initialize one time data sync (ODS) by running http://localhost:8088/data/doLoad?sites=<vista_site_hash>
+In vxsync.handlerProfiles.primary, add a subscribe request for this VistA
+Instance (example below shows other VistAs along with ours):
+```
+    "handlerProfiles": {
+      "profileCollection": {
+        "default": "all",
+        "error": [
+          "error-request"
+        ],
+        "primary": [
+          "vista-C877-subscribe-request",
+          "vista-9E7A-subscribe-request",
+          "vista-FA5A-subscribe-request",
+          "enterprise-sync-request",
+          "vista-operational-subscribe-request"
+        ],
+```
 
+In vxsync.beanstalk.jobTypes, add the subscribe request as an empty object:
+```
+        "vista-C877-subscribe-request": {
+        },
+        "vista-9E7A-subscribe-request": {
+        },
+        "vista-FA5A-subscribe-request": {
+        },
+
+```
+
+In vxsync['error-processing'].profiles['catastrophic-recovery'].jobTypes, add
+data-poller and subscribe-request to the jobTypes array:
+```
+            "vista-C877-data-poller",
+            "vista-9E7A-data-poller",
+            "vista-FA5A-data-poller",
+            "vista-C877-subscribe-request",
+            "vista-9E7A-subscribe-request",
+            "vista-FA5A-subscribe-request",
+
+```
+
+Once you are done, verify that your file is sane by passing it through python -m
+json.tool. If it's fine, copy it over to /opt/vxsync_client/worker_config.json
+
+### Step 2: pollerHost.js file
+Back in /opt/vxsync_vista/, create a pollerHost file for your new VistA. Follow
+this example, replacing the site hash as necessary: file: pollerHost-FA5A.sh
+```
+VXSYNC_LOG_SUFFIX=pollerHost-FA5A node pollerHost.js --site FA5A > /var/log/vxsync/pollerHost-FA5A.log
+```
+
+### Step 3: /etc/bluepill/vxsync_vista.pill
+Add this section to the file before the last end (it's Ruby syntax).
+```
+    app.process("pollerHost-FA5A") do |process|
+        process.working_dir = "/opt/vxsync_vista" 
+        process.pid_file = "/var/log/vxsync/bluepill/pollerHost-FA5A_pid_file.pid"
+        process.daemonize = true
+        process.start_command = "sh ./pollerHost-FA5A.sh"
+        process.stdout = "/var/log/vxsync/bluepill/pollerHost-FA5A_stdout.log"
+        process.stderr = "/var/log/vxsync/bluepill/pollerHost-FA5A_stderr.log"
+        process.stop_command = "kill -QUIT {{PID}}"
+        process.uid = 'root'
+        process.gid = 'root'
+        process.start_grace_time 30.seconds
+        process.stop_grace_time 30.seconds
+        process.restart_grace_time 60.seconds
+    end
+```
+
+Make sure you didn't screw up by checking the syntax:
+```
+/opt/chef/embedded/bin/ruby -c /etc/bluepill/vxsync_vista.pill
+```
+
+### Step 4: Re-start vx-sync
+You need to stop a bunch of services and then start them again:
+```
+[vagrant@vxsync-sam-master init]$ sudo su -
+[root@vxsync-sam-master ~]# cd /etc/init
+[root@vxsync-sam-master init]# stop asu_server
+stopasu_server stop/waiting
+[root@vxsync-sam-master init]# stop beanstalk_client
+beanstalk_client stop/waiting
+[root@vxsync-sam-master init]# stop beanstalk_vista
+beanstalk_vista stop/waiting
+[root@vxsync-sam-master init]# stop osync
+osync stop/waiting
+[root@vxsync-sam-master init]# stop soad_handler
+stop: Unknown job: soad_handler
+[root@vxsync-sam-master init]# stop soap_handler
+soap_handler stop/waiting
+[root@vxsync-sam-master init]# stop vxsync_client
+vxsync_client stop/waiting
+[root@vxsync-sam-master init]# stop vxsync_vista
+vxsync_vista stop/waiting
+
+[root@vxsync-sam-master init]# start asu_server
+asu_server start/running, process 21610
+[root@vxsync-sam-master init]# start beanstalk_client
+beanstalk_client start/running, process 21659
+[root@vxsync-sam-master init]# start beanstalk_vista
+beanstalk_vista start/running, process 21682
+[root@vxsync-sam-master init]# start osync
+osync start/running, process 21710
+[root@vxsync-sam-master init]# start soap_handler
+soap_handler start/running, process 21780
+[root@vxsync-sam-master init]# start vxsync_client
+vxsync_client start/running, process 21837
+[root@vxsync-sam-master init]# start vxsync_vista
+vxsync_vista start/running, process 22633
+```
+
+Double check that everything started successfully. To check that everything
+started correctly, ps of java should show 2 jobs; and ps of node should show
+above 30 jobs:
+```
+[root@vxsync-sam-master init]# ps -fCjava --no-headers | wc -l
+2
+[root@vxsync-sam-master init]# ps -fCnode --no-headers | wc -l
+35
+```
+
+### Step 5: Start Operational Data Sync
+While editing all the files is hard, this is perhaps the hardest, as too many
+things go wrong here: if there are any errors, in our configuration or installation,
+they will show up here.
+
+Start the load like this:
+```
+[vagrant@vxsync-sam-master init]$ curl -I http://localhost:8080/data/doLoad?sites=FA5A
+HTTP/1.1 201 Created
+X-Powered-By: Express
+Date: Mon, 07 Aug 2017 19:17:58 GMT
+Connection: keep-alive
+```
+
+Then check the JDS server, like this, to see if the load completed:
+```
+[vagrant@vxsync-sam-master init]$ curl http://172.16.2.110:9080/statusod/FA5A
+```
+Initially, you will get a reply like this:
+```
+{"inProgress":{"sourceMetaStamp":{"FA5A":{"domainMetaStamp":{"asu-class":{"domain":"asu-class","itemCount":116,"stampTime":20170807153419,"storedCount":116,"syncCompleted":true},"asu-rule":{"domain":"asu-rule","itemCount":114,"stampTime":20170807153419,"storedCount":114,"syncCompleted":true},"doc-def":{"domain":"doc-def","itemCount":233,"stampTime":20170807153419,"storedCount":233,"syncCompleted":true},"immunization":{"domain":"immunization","itemCount":66,"stampTime":20170807153419,"storedCount":0,"syncCompleted":false},"labgroup":{"domain":"labgroup","itemCount":8,"stampTime":20170807153419,"storedCount":8,"syncCompleted":true},"labpanel":{"domain":"labpanel","itemCount":74,"stampTime":20170807153419,"storedCount":74,"syncCompleted":true},"location":{"domain":"location","itemCount":7,"stampTime":20170807153419,"storedCount":7,"syncCompleted":true},"orderable":{"domain":"orderable","itemCount":6756,"stampTime":20170807153419,"storedCount":105,"syncCompleted":false},"pt-select":{"domain":"pt-select","itemCount":4,"stampTime":20170807153419,"storedCount":0,"syncCompleted":false},"qo":{"domain":"qo","itemCount":156,"stampTime":20170807153419,"storedCount":0,"syncCompleted":false},"route":{"domain":"route","itemCount":252,"stampTime":20170807153419,"storedCount":0,"syncCompleted":false},"schedule":{"domain":"schedule","itemCount":39,"stampTime":20170807153419,"storedCount":0,"syncCompleted":false},"user":{"domain":"user","itemCount":61,"stampTime":20170807153419,"storedCount":0,"syncCompleted":false},"vital-category":{"domain":"vital-category","itemCount":7,"stampTime":20170807153419,"storedCount":0,"syncCompleted":false},"vital-qualifier":{"domain":"vital-qualifier","itemCount":111,"stampTime":20170807153419,"storedCount":0,"syncCompleted":false},"vital-type":{"domain":"vital-type","itemCount":22,"stampTime":20170807153419,"storedCount":0,"syncCompleted":false}},"stampTime":20170807153419}}}}[vagrant@vxsync-sam-master vxsync_vista]$ 
+```
+
+You want to wait until the main JSON Object is not "inProgress" but rather
+"completedStamp." Once you reach that point, you will be ready to select
+patients in eHMP.
+
+```
+{"completedStamp":{"sourceMetaStamp":{"FA5A":{"domainMetaStamp":{"asu-class":{"domain":"asu-class","itemCount":116,"stampTime":20170807153419,"storedCount":116,"syncCompleted":true},"asu-rule":{"domain":"asu-rule","itemCount":114,"stampTime":20170807153419,"storedCount":114,"syncCompleted":true},"doc-def":{"domain":"doc-def","itemCount":233,"stampTime":20170807153419,"storedCount":233,"syncCompleted":true},"immunization":{"domain":"immunization","itemCount":66,"stampTime":20170807153419,"storedCount":66,"syncCompleted":true},"labgroup":{"domain":"labgroup","itemCount":8,"stampTime":20170807153419,"storedCount":8,"syncCompleted":true},"labpanel":{"domain":"labpanel","itemCount":74,"stampTime":20170807153419,"storedCount":74,"syncCompleted":true},"location":{"domain":"location","itemCount":7,"stampTime":20170807153419,"storedCount":7,"syncCompleted":true},"orderable":{"domain":"orderable","itemCount":6756,"stampTime":20170807153419,"storedCount":6756,"syncCompleted":true},"pt-select":{"domain":"pt-select","itemCount":4,"stampTime":20170807153419,"storedCount":4,"syncCompleted":true},"qo":{"domain":"qo","itemCount":156,"stampTime":20170807153419,"storedCount":156,"syncCompleted":true},"route":{"domain":"route","itemCount":252,"stampTime":20170807153419,"storedCount":252,"syncCompleted":true},"schedule":{"domain":"schedule","itemCount":39,"stampTime":20170807153419,"storedCount":39,"syncCompleted":true},"user":{"domain":"user","itemCount":61,"stampTime":20170807153419,"storedCount":61,"syncCompleted":true},"vital-category":{"domain":"vital-category","itemCount":7,"stampTime":20170807153419,"storedCount":7,"syncCompleted":true},"vital-qualifier":{"domain":"vital-qualifier","itemCount":111,"stampTime":20170807153419,"storedCount":111,"syncCompleted":true},"vital-type":{"domain":"vital-type","itemCount":22,"stampTime":20170807153419,"storedCount":22,"syncCompleted":true}},"stampTime":20170807153419,"syncCompleteAsOf":20170807153648,"syncCompleted":true}}}}[vagrant@vxsync-sam-master vxsync_vista]$ 
+```
+
+In my experience, this sync is very fragile. If it fails to happen, you manually have to reset all systems involved and try again. Here's how to do the reset:
+
+On vx-sync, say that you want to un-subscribe. I am not sure if this step does anything useful:
+```
+cd /opt/vxsync_vista/
+node tools/rpc/rpc-unsubscribe-all.js --host 172.16.3.1 --port 9999 --accessCode EP1234 --verifyCode 'eP1234!!'
+```
+
+Go to the JDS server, go into M, and run D FULLRSET^VPRJ.
+
+On VistA, using Fileman, go to HMP Subscription (#800000), and delete `LAST UPDATE` and 
+`OPERATION DATA` fields.
+
+Go through the ODS process again. It's VERY finicky. Eventually it will work.
