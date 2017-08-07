@@ -114,33 +114,6 @@ then rebuild the menus so that users that have access to to the option will
 have access to eHMP.
 
 
-List of Users
--------------
-
-## Proxy Users
-The single user below is how the eHMP GUI talks to VistA. It uses the proxy user to impersonate other users inside of the system. The Proxy User concept came from KAJEE, and didn't originate with eHMP.
-
-| User Name      | Access Code     | Verify Code       |
-| -------------- | --------------- | ----------------- |
-| PROXY,EHMP     | EP1234          | EP1234!!          |
-
-## Published Users
-The following users have been tested to run on VistA instance. Most of them work on eHMP as well.
-
-| User Name      | Access Code     | Verify Code       |
-| -------------- | --------------- | ----------------- |
-| XIU,MARGARET   | MX1234          | MX1234!!          |
-| DAY,MICHAEL    | MD1234          | MD1234!!          |
-| KEELEY,TRACY   | TK1234          | TK1234!!          |
-| KHAN,VIHAAN    | VK1234          | VK1234!!          |
-| USER,PANORAMA  | PU1234          | PU1234!!          |
-| PCMM,FOUR      | PUT1234         | PUT1234!!         |
-| PROVIDER,EIGHT | PR12345         | PR12345!!         |
-| VEHU,TEN       | 10VEHU          | VEHU10            |
-| PHARMACIST,EIGHT|PHA1234         | PHA1234!!         |
-| TDNURSE,ONE    | 1TDNURSE        | TDNURSE1          |
-| USER,FMQL      | QLFM1234        | QLFM1234!!        |
-
 ## Menus and Security Keys
 
 * Context: HMP UI CONTEXT
