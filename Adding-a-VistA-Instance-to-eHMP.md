@@ -113,6 +113,232 @@ a secondary menu option--but you can add it as menu option in the menu tree and
 then rebuild the menus so that users that have access to to the option will
 have access to eHMP.
 
+A few more pieces of information that you need to obtain and note down: Your site name
+and station number, using this code:
+```
+VXVISTA15.0>W $$SITE^VASITE()
+1^VXVISTA.ORG^100
+```
+The site (second piece) is VXVISTA.ORG, and the station number is 100 (third
+piece).
+
+You also need to know your ip address and port number for the New Style RPC
+broker (the one that CPRS uses). If you have your network segmented, make sure
+to get the correct ip address from which VistA can be accessed from each segment.
+
+Last, decide on which active user will be the 'Access Control Coordinator' for your
+VistA instance. In eHMP, you have to manually create a single user in Persistent
+JDS in order for you to be able to connect. You need the name and internal
+number of that user (also known as the DUZ of the user).
+
+By this point, you should have the following pieces of information obtained
+and ready to use:
+
+ * Site Hash (aka HMP SYSTEM NAME)
+ * eHMP Proxy User Access Code
+ * eHMP Proxy User Verify Code
+ * Station Number
+ * Site Name
+ * VistA instance IP address
+ * VistA instance RPC New Style Broker Port
+ * DUZ of an active user to use as the 'Access Control Coordinator'.
+
+## Add the VistA instance to RDK
+Once you have your VistA instance configured and ready, it's time to add it to
+the RDK.
+
+Before adding a VistA instance, make sure you can access the RPC broker port.
+I typically use netcat for that.
+
+```
+echo -e '[XWB]10304\012TCPConnect5001010.6.17.95f00010f0024ISF-FORTW.vha.med.va.govf\004[XWB]10304\005#BYE#\004' | nc 172.16.4.1 9999
+```
+
+You should see the VistA instance sending "accept#BYE#", starting and then
+terminating the connection.
+
+Go to `/opt/rdk/config` and edit the following 4 files. The edits are identical
+for each file:
+
+ * `activity_handler-1.json`
+ * `rdk-fetch-server-config-1.json`
+ * `rdk-pick-list-server-config-1.json`
+ * `rdk-write-server-config-1.json`
+
+There is a `"vistaSites"` object in each of these JSON files. You need to edit
+that to add your new VistA instance, by adding this (*MAKE SURE TO ADD COMMAS
+IN THE RIGHT PLACES TO CREATE WELL-FORMED JSON*).
+
+```
+        "FA5A": {
+            "division": [{
+                "id": "100",
+                "name": "VXVISTA.ORG"
+            }],
+            "host": "172.16.4.1",
+            "localIP": "127.0.0.1",
+            "localAddress": "localhost",
+            "port": 9999,
+            "production": false,
+            "accessCode": "EP1234",
+            "verifyCode": "eP1234!!",
+            "infoButtonOid": "1.3.6.1.4.1.3768",
+            "abbreviation": "VXV"
+         }
+```
+
+Here's an annotated version (not for copying).
+```
+        ,
+        "FA5A": {                       // Site Hash
+            "division": [{
+                "id": "100",            // Station Number
+                "name": "VXVISTA.ORG"   // Station Name
+            }],
+            "host": "172.16.4.1",       // IP Address of VistA system
+            "localIP": "127.0.0.1",
+            "localAddress": "localhost",
+            "port": 9999,               // RPC Port 
+            "production": false,
+            "accessCode": "EP1234",     // HMP Proxy User Access Code
+            "verifyCode": "eP1234!!",   // HMP Proxy User Verify Code
+            "infoButtonOid": "1.3.6.1.4.1.3768",
+            "abbreviation": "VXV"       // Can put anything here.
+         }
+```
+
+In addition, in `rdk-pick-list-server-config-1.json`, you need to add a
+boilerplate section for your VistA instace in the `"refreshInterval"` object.
+
+```
+        "FA5A":{
+            "allergies-symptoms":"3",
+            "vitals":"3",
+            "medication-schedules":"3",
+            "pki-enabled":"3",
+            "printer-devices":"3",
+            "lab-order-specimens":"3",
+            "providers":"3"
+        },
+```
+
+After you are done with the edits, validate that the JSON files are well formed.
+I use a python module called `json.tool` for this. If it prints the file in a
+pretty format, it means it's fine. If not, then you need to fix the error. Most
+of the time you will forget a comma or add an extra comma. (NB: < is to redirect
+stdin to the tool).
+
+```
+< activity_handler-1.json python -m json.tool
+< rdk-fetch-server-config-1.json python -m json.tool
+< rdk-write-server-config-1.json python -m json.tool
+< rdk-pick-list-server-config-1.json python -m json.tool
+```
+
+After you are done with this, your next step is to restart the rdk server. You
+can do that as root/or sudo:
+
+```
+[vagrant@rdk-sam-master config]$ sudo su
+[root@rdk-sam-master config]# cd /etc/init
+[root@rdk-sam-master init]# ls
+[root@rdk-sam-master init]# stop activity_handler
+activity_handler stop/waiting
+[root@rdk-sam-master init]# stop fetch_server
+fetch_server stop/waiting
+[root@rdk-sam-master init]# stop pick_list
+pick_list stop/waiting
+[root@rdk-sam-master init]# stop write_back
+write_back stop/waiting
+[root@rdk-sam-master init]# start activity_handler
+activity_handler start/running, process 15691
+[root@rdk-sam-master init]# start fetch_server
+fetch_server start/running, process 15714
+[root@rdk-sam-master init]# start pick_list
+pick_list start/running, process 15736
+[root@rdk-sam-master init]# start write_back
+write_back start/running, process 15758
+```
+
+After that, verify that the services started successfully. You should see 4
+processes.
+```
+[root@rdk-sam-master init]# ps -fCnode
+UID        PID  PPID  C STIME TTY          TIME CMD
+root     15702     1 11 12:00 ?        00:00:06 /usr/local/bin/node bin/rdk-activity-handler.js --config /opt/rdk/config/activity_handler-1.json
+root     15725     1 27 12:00 ?        00:00:14 /usr/local/bin/node bin/rdk-fetch-server.js --port 8888 --config /opt/rdk/config/rdk-fetch-server-config
+root     15747     1 24 12:00 ?        00:00:11 /usr/local/bin/node bin/rdk-pick-list-server.js --port 7777 --config /opt/rdk/config/rdk-pick-list-serve
+root     15769     1 25 12:00 ?        00:00:11 /usr/local/bin/node bin/rdk-write-server.js --port 9999 --config /opt/rdk/config/rdk-write-server-config
+```
+
+If you now open the home page for eHMP, you will see the new VistA instance
+as one you can log into. At this point, you are talking to your new VistA.
+However, if you try to log-in, you will get this error message:
+
+```
+Unable to login due to server error. Status code: 500
+```
+
+If you dig into the browser's console (press F12), you will see that the full
+error message is more like this:
+
+```
+"There was an error trying to regenerate an express session for a new user"
+```
+
+This is due to the fact that the user does not exist in Persistent JDS yet.
+eHMP did the unfortunate thing of creating their own permissions system outside
+of VistA, including a permissions store. This is what we need to add to be able
+to log-in.
+
+Remember that user from the previous section whose DUZ we got? We need to add
+that user as the "Access Control Coordinator".
+
+Create a file called user.json, looking like this:
+```
+{
+    "firstname": "GENERIC", 
+    "lastname": "ZDSSCAC", 
+    "permissionSet": {
+        "val": [
+            "read-access", 
+            "standard-doctor", 
+            "acc"
+        ]
+    }, 
+    "status": "active",
+    "uid": "urn:va:user:FA5A:75"
+}
+```
+
+MAKE SURE TO REPLACE THE FOLLOWING with the correct values.
+ * firstname
+ * lastname
+ * uid (4th : piece is site hash; and 5th : piece is user DUZ).
+
+Validate that you have valid JSON using `python -m json.tool`.
+
+Now, you need to put it into the JSON Data Store using the HTTP put verb:
+
+```
+curl -i -X PUT -H "Content-Type: application/json" -d @user.json 'http://172.16.2.110:9080/ehmpusers/urn:va:user:FA5A:75'
+```
+
+MAKE SURE TO REPLACE the last piece of the URL with the correct UID that you
+put into the JSON file. Curl's reply should look like this:
+
+```
+HTTP/1.1 201 Created
+Date: Mon, 07 Aug 2017 16:31:31 GMT
+Location: http://172.16.2.110:9080/ehmpusers/urn:va:user:FA5A:75
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Content-Length: 0
+```
+
+You may now log into eHMP. You cannot view patients yet, but you can search for
+patients and give access to other users.
+
 
 ## Menus and Security Keys
 
