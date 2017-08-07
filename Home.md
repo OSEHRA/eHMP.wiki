@@ -4,6 +4,8 @@ If you want to install a working instance of eHMP, start with [eHMP Install](eHM
 
 If you want to get the latest code, see the [Code Drops Page](code-drops).
 
+If you want to see what kinds of machines are needed to deploy eHMP, how many, and how much RAM, etc. look [here](eHMP-Machines,-Software-Components,-and-Listening-Ports).
+
 
 
 
