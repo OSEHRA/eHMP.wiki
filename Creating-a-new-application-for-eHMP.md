@@ -506,3 +506,30 @@ function getBedsSummary(req, res) {
     );
 }
 ```
+Now, we get this output:
+```
+curl -k 'https://agamemnon.smh101.com/resource/census/bedboard/summary' -H 'Cookie: ehmp.vistacore.rdk.sid=s%3AYufjszYzWuvnIiHwoy_RSAsmN3HsGaIX.fTPRWYOHvjx5U1%2FdveElgtyGtn%2BqpAcHc4a%2Bh31ay8o' -H 'Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJjc3JmIjoib3UzdHRkUEctOVNYY05oUFBFM2x4dU5EeUFhTWRaYzltOGtnIiwiaWF0IjoxNTA1Mzk5NjYyfQ.k1mWhvEkMJfkJxj6gldg2NEyUWVA_3z26jFqB3b6VSI' | python -m json.tool
+{
+    "data": [
+        {
+            "census": 0,
+            "name": "2-INTERMED"
+        },
+        {
+            "census": 0,
+            "name": "3 NORTH GASTRO"
+        },
+        {
+            "census": 5,
+            "name": "3 NORTH GU"
+        },
+        {
+            "census": 1,
+            "name": "3 NORTH SURG"
+        },
+        {
+            "census": 7,
+            "name": "3E NORTH"
+        },
+...
+```
