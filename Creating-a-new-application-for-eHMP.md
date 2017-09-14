@@ -12,6 +12,7 @@ This tutorial will contain show two examples: an application to display the pati
 ## VistA Application
 I wrote an RPC to get all the patients and all the beds. It's not a trivial RPC... but I luckily wrote that code before, so it was easy to convert the old code into an RPC format.
 
+### VistA Code and Configuration
 Here's the code in the routine KBANBB:
 ```
 KBANBB ; OSE/SMH - Bed Board for eHMP;2017-08-28  11:41 AM
@@ -125,7 +126,7 @@ OOS(bedien) ; Is the bed out of service ; Public $$
  Q 1_"^"_$$GET1^DIQ(405.5,reasonifn,.01)_"^"_comment
 ```
 
-If you call this code from direct mode, you get the following JSON:
+If you call this code from direct mode, you get the following JSON (truncated):
 ```
 VISTA>K ZZZ D EN^KBANBB(.ZZZ)
 
@@ -142,3 +143,301 @@ NETYFIVE,PATIENT^^AUG 19@08:28^0^0"},"3 NORTH SURG":{"AS-1":"PATIENT,DAN II^M^JU
 ":"^^^^0"},"3E NORTH":{"104-5":"ALPHATEST,NEW ONE^M^MAR 10@15:08^0^0","3E-100-1":"EIGHT,INPATIENT^M^APR 03@11:2...
 ```
 
+With that code, let's write an RPC wrapper around it, and then add it to the
+HMP UI CONTEXT.
+
+Make the following entry into the REMOTE PROCEDURE file:
+```
+NAME: KBAN BED BOARD                    TAG: EN
+  ROUTINE: KBANBB                       RETURN VALUE TYPE: ARRAY
+  AVAILABILITY: PUBLIC
+ RETURN PARAMETER DESCRIPTION:   
+ JSON Array is returned as follows
+  
+ { ward_name:
+   { bed_name: "patient_name^sex^admission_date^oos^oos date^oos message",
+   { bed_name: ... },
+   ward_name: ...
+ }
+```
+
+Then go to the OPTION file and add this RPC to the HMP UI CONTEXT option:
+```
+INPUT TO WHAT FILE: REMOTE PROCEDURE// 19  OPTION  (11207 entries)
+EDIT WHICH FIELD: ALL// RPC    (multiple)
+   EDIT WHICH RPC SUB-FIELD: ALL// 
+THEN EDIT FIELD: 
+
+
+Select OPTION NAME: HMP UI CONTEXT       HMP UI CONTEXT version 20160108-01.US12
+195
+Select RPC: KBAN BED BOARD// KBAN BED BOARD
+         ...OK? Yes//   (Yes)
+
+  RPC: KBAN BED BOARD// 
+  RPCKEY: 
+  RULES: 
+Select RPC: 
+```
+
+Okay. Time to test this RPC from the RDK machine using vista-js. This confirms
+that a. the RPC has been configured correctly and b. that we have connectivity
+to the VistA machine.
+
+Log into the RDK machine, and cd to `/opt/rdk/node_modules/vista-js/src`, and
+then run this command. Substitute the user/ip address/port if needed:
+```
+node command-line.js  --host 172.16.2.101 --port 9210 --credentials 'mx1234;mx1234!!' --context 'HMP UI CONTEXT' --rpc 'KBAN BED BOARD'
+```
+
+You will get this result (truncated):
+```
+RUNNING RPC: "KBAN BED BOARD"
+
+RESULT:
+{ '2-INTERMED':
+   { 'A-1': '^^^^0',
+     'A-2': '^^^^0',
+     'B-1': '^^^^0',
+     'B-2': '^^^^0',
+     'C-1': '^^^^0',
+     'C-2': '^^^^0',
+     'D-1': '^^^^0',
+     'D-2': '^^^^0',
+     'E-1': '^^^^0',
+     'E-2': '^^^^0',
+     'F-1': '^^^^0',
+     'F-2': '^^^^0',
+     'G-1': '^^^^0',
+     'G-2': '^^^^0' },
+  '3 NORTH GASTRO':
+   { 'A-1': '^^^^0',
+     'A-2': '^^^^0',
+     'A-3': '^^^^0',
+     'A-4': '^^^^0',
+     'A-5': '^^^^0',
+     'B-1': '^^^^0',
+     'B-2': '^^^^0',
+     'B-3': '^^^^0',
+     'B-4': '^^^^0',
+     'B-5': '^^^^0',
+     'C-1': '^^^^0',
+     'C-2': '^^^^0',
+     'D-1': '^^^^0',
+     'E-1': '^^^^0',
+     'F-1': '^^^^0',
+     'F-2': '^^^^0' },
+  '3 NORTH GU':
+   { '1-1': 'ZZZRETFIVENINETYSEVEN,PATIENT^M^AUG 19@08:23^0^0',
+     '1-2': '^^^^0',
+     '1-3': '^^^^0',
+     '1-4': '^^^^0',
+     '2-1': 'ZZZRETFOURFORTYTHREE,PATIENT^M^AUG 19@08:35^0^0',
+     '2-2': 'ZZZRETTHREENINETYONE,PATIENT^M^AUG 19@08:37^0^0',
+     '3-1': '^^^^0',
+     '3-2': 'ZZZRETFOURTWENTY,PATIENT^M^AUG 19@08:39^0^0',
+     ...
+```
+
+This concludes the VistA Code and Configuration section. Next we will talk about
+setting up a resource in the RDK server to serve this data.
+
+### Setting up the RDK server
+You can find decent RDK documentation on the SDK page supplied in the eHMP code
+drop. An on-line version can be found here: https://ehmp-ui.usgovvirginia.cloudapp.usgovcloudapi.net/documentation/#/sdk.
+
+The RDK is written in Node.js. Yes, you need to know how to write Javascript in
+the Node style before going on and you need to know how to use the Node.js
+package called "Express". Find a tutorial first somewhere on the net.
+
+To set up a new READ resource, you need to perform two steps:
+ 
+ * Create the resource in `/opt/rdk/src/resouces`
+ * Register the resource in `/opt/rdk/bin/rdk-fetch-server.js`
+
+#### Step -1: Learn how to call the RDK server first!
+This was difficult as I couldn't locate the documentation for this, and I had
+to reverse engineer it. Eventually, I did find the documentation somewhere in
+the RDK. Right now I can't find again!
+
+Go completely outside your VM/Docker set-up for eHMP and try this URL using 
+cURL. The URL of eHMP on using the Chef set-up is https://172.16.1.150/. I have
+my own machines and DNS set-up--substitute the URL here with yours. (NB: We use
+-k with curl because we only have a self-signed security certificate.)
+```
+curl -k 'https://agamemnon.smh101.com/resource/resourceDirectory'
+```
+You will get the answer:
+```
+{"data":{"error":"Web Token could not be verified. Log out, clear browser cookies and log in again."},"status":401}{"data":{"error":"Web Token could not be verified. Log out, clear browser cookies and log in again."},"status":401}
+```
+
+Basically, you have to log-in, and once you log-in, you must provide the cookie
+and the JWT token with every request. Easier said than done!
+
+First, create a file called login.json (name doesn't matter) and put in a valid
+user and division. The following example is a user on the Panorama VM:
+
+```
+{
+  "accessCode": "mx1234",
+  "verifyCode": "mx1234!!",
+  "site": "9E7A",
+  "division": "500"
+}
+```
+
+Now, POST this file with cURL against the `/resource/authentication` URL. MAKE
+SURE TO INCLUDE THE `-i` in cURL because you NEED THE HEADERS for your next
+requests.
+
+```
+curl -i -k 'https://agamemnon.smh101.com/resource/authentication' -H 'Content-Type: application/json' -d @login.json
+```
+
+This is the output. Pay attention to the `X-Set-JWT` header and `set-cookie` header.
+```
+HTTP/1.1 200 OK
+Date: Thu, 14 Sep 2017 14:34:22 GMT
+Strict-Transport-Security: max-age=31536000
+Content-Security-Policy-Report-Only:  script-src 'self' 'unsafe-eval' 'unsafe-inline'; object-src 'none'; img-src 'self' data:; media-src 'none'; frame-src 'none'; connect-src 'self'
+X-Content-Security-Policy-Report-Only: script-src 'self' 'unsafe-eval' 'unsafe-inline'; object-src 'none';  img-src 'self' data:; media-src 'none'; frame-src 'none'; connect-src 'self'
+X-WebKit-CSP-Report-Only:  script-src 'self' 'unsafe-eval' 'unsafe-inline'; object-src 'none'; img-src 'self' data:; media-src 'none'; frame-src 'none'; connect-src 'self'
+Surrogate-Control: no-store
+Cache-Control: no-store, no-cache, must-revalidate, proxy-revalidate
+Pragma: no-cache
+Expires: 0
+X-Download-Options: noopen
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-XSS-Protection: 1; mode=block
+X-Request-ID: a2a91049-a759-4b04-b766-3c0e9e207ea1
+X-Set-JWT: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJjc3JmIjoib3UzdHRkUEctOVNYY05oUFBFM2x4dU5EeUFhTWRaYzltOGtnIiwiaWF0IjoxNTA1Mzk5NjYyfQ.k1mWhvEkMJfkJxj6gldg2NEyUWVA_3z26jFqB3b6VSI
+Content-Type: application/json; charset=utf-8
+Content-Length: 2424
+ETag: W/"978-Bei1gelS9uDFdLq5LORNTA"
+X-Response-Time: 534.188ms
+Via: 1.1 web.vistacore.us
+Vary: User-Agent,Accept-Encoding
+set-cookie: ehmp.vistacore.rdk.sid=s%3AYufjszYzWuvnIiHwoy_RSAsmN3HsGaIX.fTPRWYOHvjx5U1%2FdveElgtyGtn%2BqpAcHc4a%2Bh31ay8o; Path=/; Expires=Thu, 14 Sep 2017 14:49:22 GMT; HttpOnly; Secure
+
+{"data":{"uid":"urn:va:user:9E7A:10000000271","disabled":false,"divisionSelect":false,"duz":{"9E7A":"10000000271"},"expires":"2017-09-14T14:49:22.032Z","facility":"PANORAMA","firstname":"MARGARET","lastname":"XIU","preferences":{"defaultScreen":{}},"permissions":["access-general-ehmp","access-stack-graph","add-active-medication","add-allergy","add-condition-problem","add-consult-order","add-encounter","add-immunization","add-lab-order","add-med-order","add-non-va-medication","add-note","add-note-addendum","add-patient-history","add-radiology-order","add-task","add-vital","cancel-task","complete-consult-order","cosign-note","delete-note","discontinue-active-medication","discontinue-consult-order","discontinue-lab-order","discontinue-med-order","discontinue-radiology-order","edit-active-medication","edit-allergy","edit-condition-problem","edit-consult-order","edit-encounter-form","edit-lab-order","edit-med-order","edit-military-history","edit-non-va-medication","edit-note","edit-note-addendum","edit-patient-history","edit-radiology-order","edit-task","eie-allergy","eie-immunization","eie-patient-history","eie-vital","follow-up-incomplete-lab-order","manage-cds-criteria","manage-cds-definition","manage-cds-patientlist","read-active-medication","read-allergy","read-cds-criteria","read-cds-definition","read-cds-patientlist","read-cds-work-product","read-cds-work-product-inbox","read-cds-work-product-subscription","read-clinical-reminder","read-community-health-summary","read-concept-relationship","read-condition-problem","read-document","read-encounter","read-enterprise-orderable","read-fhir","read-immunization","read-medication-review","read-military-history","read-operational-data","read-order","read-orderable","read-patient-history","read-patient-record","read-task","read-vista-health-summary","read-vital","read-vler-toc","remove-condition-problem","review-result-consult-order","schedule-consult-order","sign-consult-order","sign-lab-order","sign-med-order","sign-note","sign-note-addendum","sign-radiology-order","triage-consult-order","read-cds-engine","read-cds-execute","read-cds-intent","read-cds-metric","read-cds-metric-dashboard","read-cds-metric-definition","read-cds-metric-group","read-cds-schedule","read-user-preferences"],"pcmm":[],"requiresReset":false,"section":"Medicine","sessionLength":900000,"site":"9E7A","division":"500","title":"Clinician","provider":true},"status":200}sam@icarus:~/workspace/OSEHRA$ 
+```
+
+Let's try the resource directory call now, but this time supplying the JWT token
+and the cookie to cURL, like this:
+
+```
+curl -k 'https://agamemnon.smh101.com/resource/resourceDirectory' -H 'Cookie: ehmp.vistacore.rdk.sid=s%3AYufjszYzWuvnIiHwoy_RSAsmN3HsGaIX.fTPRWYOHvjx5U1%2FdveElgtyGtn%2BqpAcHc4a%2Bh31ay8o' -H 'Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJjc3JmIjoib3UzdHRkUEctOVNYY05oUFBFM2x4dU5EeUFhTWRaYzltOGtnIiwiaWF0IjoxNTA1Mzk5NjYyfQ.k1mWhvEkMJfkJxj6gldg2NEyUWVA_3z26jFqB3b6VSI'
+```
+
+You will now get a very long list of resouces. Here's the top, which I formatted
+by piping curl's output into `python -m json.tool`
+
+```
+{
+    "data": {
+        "link": [
+            {
+                "href": "/resource/resourcedirectory",
+                "rel": "vha.read",
+                "title": "resource-directory"
+            },
+            {
+                "href": "/resource/healthcheck/healthy",
+                "rel": "vha.read",
+                "title": "healthcheck-healthy"
+            },
+            {
+                "href": "/resource/healthcheck/detail/html",
+                "rel": "vha.read",
+                "title": "healthcheck-detail-html"
+            },
+            {
+                "href": "/resource/healthcheck/checks",
+                "rel": "vha.read",
+                "title": "healthcheck-checks"
+            },...
+```
+
+#### Creating the resource
+You need to create a js file in `/opt/rdk/src/resource` that exports 
+`getResourceConfig`. `getResourceConfig` supplies an array of URLs and links
+these URLs to javascript functions in your file.
+
+Create this very minimal file as `/opt/rdk/src/resources/census/bedboard.js`
+```
+'use strict';
+
+exports.getResourceConfig = function() {
+    return [{
+        name: 'bedboard-summary',
+        path: '/summary',
+        get: getBedsSummary,
+        requiredPermissions: [],
+        isPatientCentric: false
+    },{
+        name: 'bedboard-detail',
+        path: '/detail',
+        get: getBedsDetail,
+        requiredPermissions: [],
+        isPatientCentric: false
+    }];
+}
+function getBedsSummary(req, res) {
+        return res.rdkSend({Hello: "Summary"})
+}
+function getBedsDetail(req, res) {
+        return res.rdkSend({Hello: "Detail"})
+}
+```
+
+And then, edit `/opt/rdk/bin/rdk-fetch-server.js` to add these one line at the
+end of all of the registers:
+```
+app.register('/census/bedboard', ROOT + '/src/resources/census/bedboard');
+```
+
+At this point, restart the RDK fetch server. I personally find it much easier
+to just stop the server and then run the node.js fetch process in the foreground--
+this way I can see it crash if I made a mistake somewhere.
+
+```
+[vagrant@rdk-sam-master rdk]$ sudo stop fetch_server                                                                                                            
+fetch_server stop/waiting
+[vagrant@rdk-sam-master rdk]$ sudo -E $(which node) /opt/rdk/bin/rdk-fetch-server.js | /opt/rdk/node_modules/bunyan/bin/bunyan                                  
+```
+
+Okay. At this point, let's request the resource directory again. We should see
+our two new resources there:
+```
+curl -k 'https://agamemnon.smh101.com/resource/resourceDirectory' -H 'Cookie: ehmp.vistacore.rdk.sid=s%3AYufjszYzWuvnIiHwoy_RSAsmN3HsGaIX.fTPRWYOHvjx5U1%2FdveElgtyGtn%2BqpAcHc4a%2Bh31ay8o' -H 'Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJjc3JmIjoib3UzdHRkUEctOVNYY05oUFBFM2x4dU5EeUFhTWRaYzltOGtnIiwiaWF0IjoxNTA1Mzk5NjYyfQ.k1mWhvEkMJfkJxj6gldg2NEyUWVA_3z26jFqB3b6VSI' | python -m json.tool
+...
+...
+...
+            {
+                "href": "/resource/census/bedboard/summary",
+                "rel": "vha.read",
+                "title": "bedboard-summary"
+            },
+            {
+                "href": "/resource/census/bedboard/detail",
+                "rel": "vha.read",
+                "title": "bedboard-detail"
+            }
+        ]
+    },
+    "status": 200
+}
+```
+
+Great! Now let's try calling them:
+```
+curl -k 'https://agamemnon.smh101.com/resource/census/bedboard/summary' -H 'Cookie: ehmp.vistacore.rdk.sid=s%3AYufjszYzWuvnIiHwoy_RSAsmN3HsGaIX.fTPRWYOHvjx5U1%2FdveElgtyGtn%2BqpAcHc4a%2Bh31ay8o' -H 'Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJjc3JmIjoib3UzdHRkUEctOVNYY05oUFBFM2x4dU5EeUFhTWRaYzltOGtnIiwiaWF0IjoxNTA1Mzk5NjYyfQ.k1mWhvEkMJfkJxj6gldg2NEyUWVA_3z26jFqB3b6VSI' ; echo
+{"data":{"Hello":"Summary"},"status":200}
+```
+
+```
+curl -k 'https://agamemnon.smh101.com/resource/census/bedboard/detail' -H 'Cookie: ehmp.vistacore.rdk.sid=s%3AYufjszYzWuvnIiHwoy_RSAsmN3HsGaIX.fTPRWYOHvjx5U1%2FdveElgtyGtn%2BqpAcHc4a%2Bh31ay8o' -H 'Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJjc3JmIjoib3UzdHRkUEctOVNYY05oUFBFM2x4dU5EeUFhTWRaYzltOGtnIiwiaWF0IjoxNTA1Mzk5NjYyfQ.k1mWhvEkMJfkJxj6gldg2NEyUWVA_3z26jFqB3b6VSI' ; echo
+{"data":{"Hello":"Detail"},"status":200}
+```
