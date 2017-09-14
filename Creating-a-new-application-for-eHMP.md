@@ -242,7 +242,7 @@ RESULT:
 This concludes the VistA Code and Configuration section. Next we will talk about
 setting up a resource in the RDK server to serve this data.
 
-### Setting up the RDK server
+## Setting up the RDK server
 You can find decent RDK documentation on the SDK page supplied in the eHMP code
 drop. An on-line version can be found here: https://ehmp-ui.usgovvirginia.cloudapp.usgovcloudapi.net/documentation/#/sdk.
 
@@ -255,7 +255,7 @@ To set up a new READ resource, you need to perform two steps:
  * Create the resource in `/opt/rdk/src/resouces`
  * Register the resource in `/opt/rdk/bin/rdk-fetch-server.js`
 
-#### Step -1: Learn how to call the RDK server first!
+### Step -1: Learn how to call the RDK server first!
 This was difficult as I couldn't locate the documentation for this, and I had
 to reverse engineer it. Eventually, I did find the documentation somewhere in
 the RDK. Right now I can't find again!
@@ -360,7 +360,7 @@ by piping curl's output into `python -m json.tool`
             },...
 ```
 
-#### Creating the resource
+### Creating the resource
 You need to create a js file in `/opt/rdk/src/resource` that exports 
 `getResourceConfig`. `getResourceConfig` supplies an array of URLs and links
 these URLs to javascript functions in your file.
@@ -392,7 +392,7 @@ function getBedsDetail(req, res) {
 }
 ```
 
-#### Registering the resource
+### Registering the resource
 And then, edit `/opt/rdk/bin/rdk-fetch-server.js` to add these one line at the
 end of all of the registers:
 ```
@@ -443,7 +443,7 @@ curl -k 'https://agamemnon.smh101.com/resource/census/bedboard/detail' -H 'Cooki
 {"data":{"Hello":"Detail"},"status":200}
 ```
 
-#### Making our resource do something useful
+### Making our resource do something useful
 Now that we have the skeleton of the resources in place, it's time to add our
 RPC in, starting with the summary view:
 ```
@@ -574,7 +574,108 @@ function getBedsDetail(req, res) {
         });
 }
 ```
+Feel free to test it by getting /resource/census/bedboard/detail.
 
 At this point, we are done writing the RDK resouces. We next move to be able to
 display the data using the ADK.
 
+## ADK Programming
+As with the RDK, there are roughly two steps:
+
+ * Create an applet
+ * Register the applet in appletsManifest.js
+
+The SDK (referenced above in the RDK section) has an ADK section, but it's not
+as good as the RDK documentation.
+
+For better or worse, you MUST know Backbone and Marionette in order to program
+ADK. I know neither--and I have found my lack of knowledge hampered my progress.
+Knowing HTML, CSS and JS inside-out will not help you. Backbone/Marionette want
+to do things their own way--and you can't just use HTML and jQuery to build your
+page.
+
+### Creating an Applet
+This is the simplest example that actually shows something useful that I could come up with.
+
+Create this file in: `/var/www/ehmp-ui/app/applets/census/applet.js`. Create the
+census directory first.
+
+```
+define(['main/ADK','underscore','handlebars'],
+function (ADK, _, Handlebars) {
+
+  // The resource title down here is the resource title for the RDK call that you want to use.
+  // Remember the call to /resources/resourceDirectory above. That's the one
+  // that gives you the resource title corresponding to the resource URL you
+  // want to invoke
+  var fetchOptions = {};
+  fetchOptions.resourceTitle = 'bedboard-summary';
+
+  // There are several prepackaged views you can use from the ADK. I am using
+  // one of them here, called the PillsGistView
+  // Most of what's here is just boilerplate. The important part is how to get
+  // the so called 'collection' - a Backbone term meaning an array of data.
+  // You need to use the ADK.ResourceService for that.
+  var AppletGistView = ADK.AppletViews.PillsGistView.extend({
+      initialize: function(options) {
+          var self = this;
+          this._super = ADK.AppletViews.PillsGistView.prototype;
+          this.appletOptions = {};
+          this.appletOptions.collection = ADK.ResourceService.fetchCollection(fetchOptions);
+          this._super.initialize.apply(this, arguments);
+       }
+  });
+
+  // This is perhaps the most important part. You must return an applet with
+  // a specific id and that has an array of viewTypes--with an optional
+  // defaultViewType. Note how the gistView.view ties back to object
+  // AppletGistView
+  var applet = {};
+  applet.id = "census";
+  applet.viewTypes = new Array();
+  gistView = {};
+  gistView.type = 'gist';
+  gistView.view = AppletGistView;
+  gistView.chromeEnabled = true;
+  applet.viewTypes.push(gistView);
+  applet.defaultViewType = 'gist';
+  return applet;
+});
+```
+
+It bears repeating: You must return the variable `applet` with an `id` attribute
+and a `viewTypes` array set. Otherwise, your browser will error when trying to
+load your applet.
+
+Once you are done, you can now add this applet to `appletsManifest.js`. 
+
+###  Register the applet in appletsManifest.js
+The path to the file is: '/var/www/ehmp-ui/app/applets/appletsManifest.js'.
+
+You need to add this stanza, observing Javascript formatting standards:
+```
+    {
+       id: "census",
+       title: "Patient Census",
+       context: ['patient', 'staff'],
+       showInUDWSelection: true,
+       permissions: []
+    }
+```
+
+A few items to note: the `id` MUST BE the same as the `id` in the applet we
+just created. The `title` is what the user will see as the title of the applet
+in eHMP. The `context` is either `patient` or `staff`. A bedboard does not
+belong to a patient, so the context should be staff; however, eHMP does not have
+a way of selecting applets that are just staff applets. Since I haven't figured
+out how to do that, I just dodged the issue by putting 'patient' there.
+
+You must put `showInUDWSelection` to true in order to see the new applet in the
+workspace composer.
+
+We left permissions blank for now. Actually, it's not really clear which permission
+should we use, since there is not really any permission in eHMP that suits this
+application.
+
+Once you are done with this, and have the files saved, log-in into eHMP with a
+user that can edit their workspace.
