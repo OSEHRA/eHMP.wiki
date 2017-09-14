@@ -441,3 +441,68 @@ curl -k 'https://agamemnon.smh101.com/resource/census/bedboard/summary' -H 'Cook
 curl -k 'https://agamemnon.smh101.com/resource/census/bedboard/detail' -H 'Cookie: ehmp.vistacore.rdk.sid=s%3AYufjszYzWuvnIiHwoy_RSAsmN3HsGaIX.fTPRWYOHvjx5U1%2FdveElgtyGtn%2BqpAcHc4a%2Bh31ay8o' -H 'Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJjc3JmIjoib3UzdHRkUEctOVNYY05oUFBFM2x4dU5EeUFhTWRaYzltOGtnIiwiaWF0IjoxNTA1Mzk5NjYyfQ.k1mWhvEkMJfkJxj6gldg2NEyUWVA_3z26jFqB3b6VSI' ; echo
 {"data":{"Hello":"Detail"},"status":200}
 ```
+
+Now that we have the skeleton of the resources in place, it's time to add our
+RPC in, starting with the summary view:
+```
+function getBedsSummary(req, res) {
+    // Stanza: Create vistaConfig using the user site,
+    // accessCode, verifyCode, and context
+    var vistaSite = req.session.user.site;
+    var vistaConfig = _.extend({}, req.app.config.vistaSites[vistaSite], {
+        context: req.app.config.rpcConfig.context,
+        accessCode: req.session.user.accessCode,
+        verifyCode: req.session.user.verifyCode
+    });
+
+    req.audit.logCategory = 'RETRIEVE';
+
+    // Stanza: Call RPC
+    var parameters = [];
+    var rpcName = 'KBAN BED BOARD';
+    RpcClient.callRpc(req.logger, vistaConfig, rpcName, parameters,
+        function(err, result) {
+            if(err) {
+                req.logger.error(err, 'Bedboard response error');
+                return res.status(500).rdkSend(err);
+            }
+            
+            // Convert the JSON text output into a JSON object
+            var parsedResult;
+            try {
+                parsedResult = JSON.parse(result);
+                console.log(parsedResult);
+            }
+            catch (e) {
+                req.logger.error(err, 'Bedboard JSON parse error');
+                return res.status(500).rdkSend(err);
+            }
+            
+            // Count the number of patients in each ward, and then send that
+            // data back to the ADK as an array
+            var wardData = new Array();
+            // For each ward
+            Object.keys(parsedResult).forEach(function(wardName) {
+              // Count the patients using the reduce function
+              var patientsInWard = Object.keys(parsedResult[wardName]).reduce(function(wardPatientsAccumulator, bed) {
+                var bedData = parsedResult[wardName][bed];
+                var patient = bedData.split('^')[0];
+                var hasPatient = patient !== '';
+                if (hasPatient) return wardPatientsAccumulator + 1;
+                else return wardPatientsAccumulator;
+              }, 0);
+              // Each item we send back is a datum
+              var datum = {};
+              datum.name = wardName;
+              datum.census = patientsInWard;
+              // And we push that into an array
+              wardData.push(datum);
+
+            });
+            console.log(wardData);
+            // And we then send back that array
+            return res.rdkSend(wardData);
+        }
+    );
+}
+```
