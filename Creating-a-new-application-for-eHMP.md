@@ -392,6 +392,7 @@ function getBedsDetail(req, res) {
 }
 ```
 
+#### Registering the resource
 And then, edit `/opt/rdk/bin/rdk-fetch-server.js` to add these one line at the
 end of all of the registers:
 ```
@@ -442,6 +443,7 @@ curl -k 'https://agamemnon.smh101.com/resource/census/bedboard/detail' -H 'Cooki
 {"data":{"Hello":"Detail"},"status":200}
 ```
 
+#### Making our resource do something useful
 Now that we have the skeleton of the resources in place, it's time to add our
 RPC in, starting with the summary view:
 ```
@@ -533,3 +535,46 @@ curl -k 'https://agamemnon.smh101.com/resource/census/bedboard/summary' -H 'Cook
         },
 ...
 ```
+
+The detail view is easier, as we just send the VistA output staight:
+```
+function getBedsDetail(req, res) {
+    // Stanza: Crate vistaConfig using the user site,
+    // accessCode, verifyCode, and context
+    var vistaSite = req.session.user.site;
+    var vistaConfig = _.extend({}, req.app.config.vistaSites[vistaSite], {
+        context: req.app.config.rpcConfig.context,
+        accessCode: req.session.user.accessCode,
+        verifyCode: req.session.user.verifyCode
+    });
+
+    req.audit.logCategory = 'RETRIEVE';
+
+    // Stanza: Call RPC
+    var parameters = [];
+    var rpcName = 'KBAN BED BOARD';
+    RpcClient.callRpc(req.logger, vistaConfig, rpcName, parameters,
+        function(err, result) {
+            if(err) {
+                req.logger.error(err, 'Bedboard response error');
+                return res.status(500).rdkSend(err);
+            }
+            
+            // Convert the JSON text output into a JSON object
+            var parsedResult;
+            try {
+                parsedResult = JSON.parse(result);
+                console.log(parsedResult);
+            }
+            catch (e) {
+                req.logger.error(err, 'Bedboard JSON parse error');
+                return res.status(500).rdkSend(err);
+            }
+            return res.rdkSend(parsedResult);
+        });
+}
+```
+
+At this point, we are done writing the RDK resouces. We next move to be able to
+display the data using the ADK.
+
