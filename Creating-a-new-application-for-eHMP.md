@@ -678,4 +678,40 @@ should we use, since there is not really any permission in eHMP that suits this
 application.
 
 Once you are done with this, and have the files saved, log-in into eHMP with a
-user that can edit their workspace.
+user that can edit their workspace. Find the circular icon that contains 4
+windows and click on it.
+
+![Workspace Editor Select](images/workspace-editor-select.png).
+
+In the following dialog, click on the '+' sign at the top right corner.
+
+![Workspace Manager](images/workspace-manager.png)
+
+You will get a new row that is named "User Defined Workspace 1". You can change
+this name. Click on "Customize".
+
+![Workspace Manager - Choose Your Name](images/udw1.png)
+
+You will get the workspace editor
+
+![Workspace Editor](images/workspace_editor.png)
+
+At the top, find the 'Patient Census' button. You will probably need to click
+on the right arrow at the top to see it.
+
+![Patient Census Button](images/patient_census_button.png)
+
+Once you find it, drag it down to the workspace. Once you release the drag,
+you will be asked what view you want. We only created a single view, shown here
+as a "Trend" view.
+
+![Select Trend View](images/patient_census_select_a_view.png)
+
+After you click that, you will see this:
+
+![Trend View](images/patient_census_trend_view.png)
+
+Hit the Accept button at the bottom of the dialog, which will open up your new
+workspace, and you will see the patient census view in it:
+
+![Patient Census Applet](images/patient_census_applet.png)
