@@ -1085,6 +1085,7 @@ define([
 
     return applet;
 });
+```
 
 In `/var/www/ehmp-ui/app/applets/appletsManifest.js`, add this, observing JS
 syntax rules:
