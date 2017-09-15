@@ -242,7 +242,7 @@ RESULT:
 This concludes the VistA Code and Configuration section. Next we will talk about
 setting up a resource in the RDK server to serve this data.
 
-## Setting up the RDK server
+### Setting up the RDK server
 You can find decent RDK documentation on the SDK page supplied in the eHMP code
 drop. An on-line version can be found here: https://ehmp-ui.usgovvirginia.cloudapp.usgovcloudapi.net/documentation/#/sdk.
 
@@ -255,7 +255,7 @@ To set up a new READ resource, you need to perform two steps:
  * Create the resource in `/opt/rdk/src/resouces`
  * Register the resource in `/opt/rdk/bin/rdk-fetch-server.js`
 
-### Step -1: Learn how to call the RDK server first!
+#### Step -1: Learn how to call the RDK server first!
 This was difficult as I couldn't locate the documentation for this, and I had
 to reverse engineer it. Eventually, I did find the documentation somewhere in
 the RDK. Right now I can't find again!
@@ -360,7 +360,7 @@ by piping curl's output into `python -m json.tool`
             },...
 ```
 
-### Creating the resource
+#### Creating the resource
 You need to create a js file in `/opt/rdk/src/resource` that exports 
 `getResourceConfig`. `getResourceConfig` supplies an array of URLs and links
 these URLs to javascript functions in your file.
@@ -392,7 +392,7 @@ function getBedsDetail(req, res) {
 }
 ```
 
-### Registering the resource
+#### Registering the resource
 And then, edit `/opt/rdk/bin/rdk-fetch-server.js` to add these one line at the
 end of all of the registers:
 ```
@@ -443,7 +443,7 @@ curl -k 'https://agamemnon.smh101.com/resource/census/bedboard/detail' -H 'Cooki
 {"data":{"Hello":"Detail"},"status":200}
 ```
 
-### Making our resource do something useful
+#### Making our resource do something useful
 Now that we have the skeleton of the resources in place, it's time to add our
 RPC in, starting with the summary view:
 ```
@@ -579,7 +579,7 @@ Feel free to test it by getting /resource/census/bedboard/detail.
 At this point, we are done writing the RDK resouces. We next move to be able to
 display the data using the ADK.
 
-## ADK Programming
+### ADK Programming
 As with the RDK, there are roughly two steps:
 
  * Create an applet
@@ -594,7 +594,7 @@ Knowing HTML, CSS and JS inside-out will not help you. Backbone/Marionette want
 to do things their own way--and you can't just use HTML and jQuery to build your
 page.
 
-### Creating an Applet
+#### Creating an Applet
 This is the simplest example that actually shows something useful that I could come up with.
 
 Create this file in: `/var/www/ehmp-ui/app/applets/census/applet.js`. Create the
@@ -649,7 +649,7 @@ load your applet.
 
 Once you are done, you can now add this applet to `appletsManifest.js`. 
 
-###  Register the applet in appletsManifest.js
+####  Register the applet in appletsManifest.js
 The path to the file is: '/var/www/ehmp-ui/app/applets/appletsManifest.js'.
 
 You need to add this stanza, observing Javascript formatting standards:
@@ -769,4 +769,340 @@ And if you refresh the screen, you will see this:
 
 ![Patient Census Applet](images/patient_census_applet_second_try.png)
 
-This concludes this tutorial for now.
+This concludes the VistA part of the tutorial for now.
+
+## Weather Application
+This is a weather application that will display the weather at the location
+calculated by your IP address.
+
+Before getting started, you need to get an API key to be able to access the
+API at Wunderground. You can sign-up at https://www.wunderground.com/weather/api
+for a free account for limited usage of the API.
+
+Since there is no VistA component, all we have to do is work on the RDK, and
+then work on the ADK.
+
+### RDK Set-up
+The step by step approach was presented in the previous section. I won't repeat
+the steps here, but just a summary:
+
+ * Create the resource in `/opt/rdk/resources/`
+ * Add the resource to `/opt/rdk/bin/rdk-fetch-server.js`
+
+In `/opt/rdk/resouces/`, we create a folder called `weather` with two files,
+whose contents are as follows:
+
+`weather-resource.js` - provides the getResourceConfig:
+```
+'use strict';
+
+var weather = require('./weather-info');
+
+var getResourceConfig = function() {
+    return [{
+            name: 'weather-service-weatherinfo',
+            path: '/info',
+            interceptors: {
+                operationalDataCheck: false,
+                synchronize: false
+            },
+            requiredPermissions: [],
+            isPatientCentric: false,
+            get: weather.getWeatherInfo,
+            healthcheck: {}
+        }];
+};
+
+module.exports.getResourceConfig = getResourceConfig;
+```
+
+`weather-info.js` makes the actual HTTP call to Wunderground and sends the
+results back to the RDK. You need to replace {api_key} with your alpha-numeric
+API key. Don't keep the braces. `endpoint` should looks like `/api/xxxsss2223344/conditions/q/autoip.json`.
+```
+'use strict';
+
+var rdk = require('../../core/rdk');
+var http = require('http');
+
+var weather = {}
+
+weather.getWeatherInfo = function(req, res) {
+  performRequest(req, res);
+};
+
+function performRequest(req, outerRes) {
+  var host = 'api.wunderground.com';
+  var endpoint = '/api/{api_key}/conditions/q/autoip.json'
+
+  var options = {
+    hostname: host,
+    path: endpoint
+  };
+
+  var req = http.request(options, function(res) {
+    var responseString = '';
+
+    res.on('data', function(data) {
+      responseString += data;
+    });
+
+    res.on('end', function() {
+      var responseObject = JSON.parse(responseString);
+      outerRes.status(rdk.httpstatus.ok).rdkSend({'data': responseObject });
+    });
+  });
+
+  req.end();
+}
+
+```
+
+You will expose this as /weather in `/opt/rdk/bin/rdk-fetch-server.js`:
+```
+app.register('/weather', ROOT + '/src/resources/weather/weather-resource');                                                                                     |
+```
+
+Restart the RDK fetch server, and run the authorizations web service call, the
+resource directory call, and then test the endpoint.
+
+I personally find it much easier to just stop the server and then run the
+node.js fetch process in the foreground-- this way I can see it crash if I made
+a mistake somewhere.
+
+```
+[vagrant@rdk-sam-master rdk]$ sudo stop fetch_server                                                                                                            
+fetch_server stop/waiting
+[vagrant@rdk-sam-master rdk]$ sudo -E $(which node) /opt/rdk/bin/rdk-fetch-server.js | /opt/rdk/node_modules/bunyan/bin/bunyan                                  
+```
+
+Authenticate by following "Step -1" above when we did the RDK set-up for VistA.
+Keep in your clipboard the cookie value and the JWT token value.
+
+Okay. At this point, let's request the resource directory. We should see the
+weather resource (replace the cookie and authorization header with the correct
+values.
+```
+curl -k 'https://agamemnon.smh101.com/resource/resourceDirectory' -H 'Cookie: ehmp.vistacore.rdk.sid=s%3AYufjszYzWuvnIiHwoy_RSAsmN3HsGaIX.fTPRWYOHvjx5U1%2FdveElgtyGtn%2BqpAcHc4a%2Bh31ay8o' -H 'Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJjc3JmIjoib3UzdHRkUEctOVNYY05oUFBFM2x4dU5EeUFhTWRaYzltOGtnIiwiaWF0IjoxNTA1Mzk5NjYyfQ.k1mWhvEkMJfkJxj6gldg2NEyUWVA_3z26jFqB3b6VSI' | python -m json.tool
+...
+    {
+        "href": "/resource/weather/info",
+        "rel": "vha.read",
+        "title": "weather-service-weatherinfo"
+    }
+...
+
+```
+
+Call the API at `/resource/weather/info` now:
+```
+curl -k 'https://agamemnon.smh101.com/resource/weather/info' -H 'Cookie: ehmp.vistacore.rdk.sid=s%3AYufjszYzWuvnIiHwoy_RSAsmN3HsGaIX.fTPRWYOHvjx5U1%2FdveElgtyGtn%2BqpAcHc4a%2Bh31ay8o' -H 'Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJjc3JmIjoib3UzdHRkUEctOVNYY05oUFBFM2x4dU5EeUFhTWRaYzltOGtnIiwiaWF0IjoxNTA1Mzk5NjYyfQ.k1mWhvEkMJfkJxj6gldg2NEyUWVA_3z26jFqB3b6VSI' | python -m json.tool
+{
+    "data": {
+        "current_observation": {
+            "UV": "6.0",
+            "dewpoint_c": 19,
+            "dewpoint_f": 66,
+            "dewpoint_string": "66 F (19 C)",
+            "display_location": {
+                "city": "Arlington",
+                "country": "US",
+                "country_iso3166": "US",
+                "elevation": "75.9",
+                "full": "Arlington, VA",
+                "latitude": "38.88999939",
+                "longitude": "-77.08999634",
+                "magic": "1",
+                "state": "VA",
+                "state_name": "Virginia",
+                "wmo": "99999",
+                "zip": "22201"
+            },
+            "estimated": {},
+            "feelslike_c": "27",
+            "feelslike_f": "81",
+            "feelslike_string": "81 F (27 C)",
+            "forecast_url": "http://www.wunderground.com/US/VA/Arlington.html",
+            "heat_index_c": 27,
+            "heat_index_f": 81,
+            "heat_index_string": "81 F (27 C)",
+            "history_url": "http://www.wunderground.com/weatherstation/WXDailyHistory.asp?ID=KVAARLIN59",
+            "icon": "mostlycloudy",
+            "icon_url": "http://icons.wxug.com/i/c/k/mostlycloudy.gif",
+            "image": {
+                "link": "http://www.wunderground.com",
+                "title": "Weather Underground",
+                "url": "http://icons.wxug.com/graphics/wu2/logo_130x80.png"
+            },
+            "local_epoch": "1505498287",
+            "local_time_rfc822": "Fri, 15 Sep 2017 13:58:07 -0400",
+            "local_tz_long": "America/New_York",
+            "local_tz_offset": "-0400",
+            "local_tz_short": "EDT",
+            "nowcast": "",
+            "ob_url": "http://www.wunderground.com/cgi-bin/findweather/getForecast?query=38.879158,-77.095284",
+            "observation_epoch": "1505498284",
+            "observation_location": {
+                "city": "Lyon Park, Arlington",
+                "country": "US",
+                "country_iso3166": "US",
+                "elevation": "282 ft",
+                "full": "Lyon Park, Arlington, Virginia",
+                "latitude": "38.879158",
+                "longitude": "-77.095284",
+                "state": "Virginia"
+            },
+            "observation_time": "Last Updated on September 15, 1:58 PM EDT",
+            "observation_time_rfc822": "Fri, 15 Sep 2017 13:58:04 -0400",
+            "precip_1hr_in": "0.00",
+            "precip_1hr_metric": " 0",
+            "precip_1hr_string": "0.00 in ( 0 mm)",
+            "precip_today_in": "0.00",
+            "precip_today_metric": "0",
+            "precip_today_string": "0.00 in (0 mm)",
+            "pressure_in": "30.07",
+            "pressure_mb": "1018",
+            "pressure_trend": "-",
+            "relative_humidity": "64%",
+            "solarradiation": "878",
+            "station_id": "KVAARLIN59",
+            "temp_c": 26.1,
+            "temp_f": 79,
+            "temperature_string": "79.0 F (26.1 C)",
+            "visibility_km": "16.1",
+            "visibility_mi": "10.0",
+            "weather": "Mostly Cloudy",
+            "wind_degrees": 230,
+            "wind_dir": "SW",
+            "wind_gust_kph": 0,
+            "wind_gust_mph": 0,
+            "wind_kph": 0,
+            "wind_mph": 0,
+            "wind_string": "Calm",
+            "windchill_c": "NA",
+            "windchill_f": "NA",
+            "windchill_string": "NA"
+        },
+        "response": {
+            "features": {
+                "conditions": 1
+            },
+            "termsofService": "http://www.wunderground.com/weather/api/d/terms.html",
+            "version": "0.1"
+        }
+    },
+    "status": 200
+}
+```
+
+### ADK Set-up
+As a summary of what we did before, we will create an applet by adding a folder
+with applet.js to `/var/www/ehmp-ui/app/applets` and then registring the applet
+by putting it in `/var/www/ehmp-ui/app/applets/appletsManifest.js`.
+
+Make a folder called `weather` in `/var/www/ehmp-ui/app/applets` and create
+the following `applet.js`:
+
+```
+define([
+    'main/ADK',
+    "backbone",
+    "marionette",
+    "underscore",
+], function(ADK, Backbone, Marionette, _) {
+    "use strict";
+    var _super;
+
+    var Columns = [{
+            name: 'country',
+            label: 'Country',
+            cell: 'string'
+        }, {
+            name: 'location',
+            label: 'Location',
+            cell: 'string'
+        }, {
+            name: 'temperature',
+            label: 'Temperature',
+            cell: 'string'
+        }, {
+            name: 'weather',
+            label: 'Weather',
+            cell: 'string'
+        }, {
+            name: 'wind',
+            label: 'Wind',
+            cell: 'string'
+        }   
+    ];  
+
+    var fetchOptions = {
+        resourceTitle: 'weather-service-weatherinfo',
+        pageable: false,
+        cache: true,
+        criteria: {},
+        viewModel: {
+            parse: function(response) {
+                //return response.current_observation;
+                var weather = {};
+                weather.station_id = response.current_observation.station_id;
+                weather.weather = response.current_observation.weather;
+                weather.location = response.current_observation.display_location.full;
+                weather.country = response.current_observation.display_location.country;
+                weather.temperature = response.current_observation.temperature_string;
+                weather.wind = response.current_observation.wind_string;
+                return weather;
+            }
+        }
+    };
+
+    var AppletLayoutView = ADK.Applets.BaseGridApplet.extend({
+        _super: ADK.Applets.BaseGridApplet.prototype,
+        initialize: function(options) {
+            this.appletOptions = {
+                columns: Columns,
+                filterEnabled: false, 
+                collection: ADK.PatientRecordService.fetchCollection(fetchOptions)
+            };
+
+            this.dataGridOptions = this.appletOptions;
+            this._super.initialize.apply(this, arguments);
+        },
+        onRender: function() {
+            this._super.onRender.apply(this, arguments);
+        }
+    });
+
+    var applet = {
+        id: "weather",
+        viewTypes: [{
+            type: 'summary',
+            view: AppletLayoutView, 
+            chromeEnabled: true
+        }],
+        defaultViewType: 'summary'
+    };
+
+    return applet;
+});
+
+In `/var/www/ehmp-ui/app/applets/appletsManifest.js`, add this, observing JS
+syntax rules:
+```
+{ 
+  id: "weather", 
+  title: "Weather", 
+  context: ['patient'], 
+  showInUDWSelection: true, 
+  permissions: [] 
+}
+```
+
+Once you do that you can now perform the same steps that you performed for the
+VistA application in order to find the new applet and load it in the browser.
+
+This is my end result:
+
+![Weather Applet](images/weather_applet.png)
+
+And this concludes the tutorial!
