@@ -715,3 +715,58 @@ Hit the Accept button at the bottom of the dialog, which will open up your new
 workspace, and you will see the patient census view in it:
 
 ![Patient Census Applet](images/patient_census_applet.png)
+
+So, what we see here is just each ward, but without seeing the census. The
+reason is (after I found out after spent hours stepping through the source code)
+is the Gist view only shows the name property in the text of each 'pill'. So,
+to show the census, we need to slightly modify our code to edit the "Model".
+We do that by creating an object with parse function and attaching that object
+to our `fetchOptions` as a viewModel. Here's the new code:
+
+```
+define([
+  'main/ADK',
+  'underscore',
+  'handlebars'
+], function (ADK, _, Handlebars) {
+  
+  // NEW -->
+  viewParseModel = {};
+  viewParseModel.parse = function(response) {
+    response.name += ': ' + response.census;
+    return response;
+  };
+
+  var fetchOptions = {};
+  fetchOptions.resourceTitle = 'bedboard-summary';
+  fetchOptions.viewModel = viewParseModel;
+  // <-- NEW
+
+  var AppletGistView = ADK.AppletViews.PillsGistView.extend({
+      initialize: function(options) {
+          var self = this;
+          this._super = ADK.AppletViews.PillsGistView.prototype;
+          this.appletOptions = {};
+          this.appletOptions.collection = ADK.ResourceService.fetchCollection(fetchOptions);
+          this._super.initialize.apply(this, arguments);
+       }
+  });
+
+  var applet = {};
+  applet.id = "census";
+  applet.viewTypes = new Array();
+  gistView = {};
+  gistView.type = 'gist';
+  gistView.view = AppletGistView;
+  gistView.chromeEnabled = true;
+  applet.viewTypes.push(gistView);
+  applet.defaultViewType = 'gist';
+  return applet;
+});
+```
+
+And if you refresh the screen, you will see this:
+
+![Patient Census Applet](images/patient_census_applet_second_try.png)
+
+This concludes this tutorial for now.
