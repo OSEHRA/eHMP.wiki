@@ -447,6 +447,13 @@ curl -k 'https://agamemnon.smh101.com/resource/census/bedboard/detail' -H 'Cooki
 Now that we have the skeleton of the resources in place, it's time to add our
 RPC in, starting with the summary view:
 ```
+'use strict';
+var vistajs = require('vista-js');
+var RpcClient = vistajs.RpcClient;
+var RpcParameter = vistajs.RpcParameter;
+var _ = require('lodash');
+var rdk = require('../../core/rdk');
+
 function getBedsSummary(req, res) {
     // Stanza: Create vistaConfig using the user site,
     // accessCode, verifyCode, and context
