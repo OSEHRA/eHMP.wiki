@@ -1037,7 +1037,7 @@ define(function() {
 });
 ```
 
-### `screens/BedBoard.js
+### `screens/BedBoard.js`
 ```
 define([
     "backbone",
