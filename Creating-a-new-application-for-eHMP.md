@@ -791,6 +791,10 @@ we are logged into. Here's the end result:
 Because we already have the resource from the RDK to do this (the detail view),
 all we have to do to create this is edit the ADK.
 
+Note that the complete source code for each file is provided at the end of this
+section. If any of the instructions are not clear in where you need to place a
+piece of code, consult the full listing to figure that part out.
+
 Our first step is to provide a maximize button on the patient census applet.
 Easier said than done. After tracing the source code and looking at other
 examples, here's what you need to do:
@@ -800,27 +804,27 @@ content
 
 ```
 define([
-		"backbone",
-		"marionette"
+    "backbone",
+    "marionette"
   ], function(Backbone, Marionette) {
-	'use strict';
+  'use strict';
 
-	var screenConfig = {
-		id: 'bedBoard-full',  /* IMPORTANT */
-		context: 'patient',
-		contentRegionLayout: 'gridOne',
-		appletHeader: 'navigation',
-		applets: [{
-			id: 'census',       /* IMPORTANT */
-			title: 'Bed Board',
-			region: 'center',
-			fullScreen: true,
-			viewType: 'expanded' /* IMPORTANT */
-		}],
-		patientRequired: false
-	};
+  var screenConfig = {
+    id: 'bedBoard-full',  /* IMPORTANT */
+    context: 'patient',
+    contentRegionLayout: 'gridOne',
+    appletHeader: 'navigation',
+    applets: [{
+      id: 'census',       /* IMPORTANT */
+      title: 'Bed Board',
+      region: 'center',
+      fullScreen: true,
+      viewType: 'expanded' /* IMPORTANT */
+    }],
+    patientRequired: false
+  };
 
-	return screenConfig;
+  return screenConfig;
 });
 ```
 
@@ -832,10 +836,10 @@ After this, we need to add the new screen to the `ScreensManifest.js` file,
 also in the screen directory.
 
 ```
-	screens.push({
-			routeName: 'bedBoard-full',
-			fileName: 'BedBoard'
-	});
+  screens.push({
+      routeName: 'bedBoard-full',
+      fileName: 'BedBoard'
+  });
 ```
 
 Last, you need to go to `appletsManifest.js` in the applets folder
@@ -881,10 +885,10 @@ file `bedboard.html` into it with the following content:
 At the top of the applet.js file, import the template like this:
 ```
 define([
-		'main/ADK',
-		'underscore',
-		'handlebars',
-		'hbs!app/applets/census/templates/bedboard'
+    'main/ADK',
+    'underscore',
+    'handlebars',
+    'hbs!app/applets/census/templates/bedboard'
 ], function (ADK, _, Handlebars, BedBoardTemplate) {
 
 ```
@@ -1007,14 +1011,206 @@ you can use that to insert HTML into your applet.
 
 The full files are provided for your use:
 
-!(Screens Manifest)[source/ScreensManifest.js]
+### `screens/ScreensManifest.js` (truncated)
+```
+define(function() {
+    'use strict';
+    var screensManifest = {
+        ssoLogonScreen: 'sso'
+    };
 
-!(Bed Board Screen)[source/BedBoard.js]
+    var screens = [];
+    screens.push({
+        routeName: 'ui-components-demo',
+        fileName: 'UIComponentsDemo'
+    });
+    ...
+    screens.push({
+        routeName: 'bedBoard-full',
+        fileName: 'BedBoard'
+    });
 
-!(Applets Manifest)[source/appletsManifest.js]
 
-!(Patient Census Applet)[source/applet.js]
+    screensManifest.screens = screens;
 
+    return screensManifest;
+});
+```
+
+### `screens/BedBoard.js
+```
+define([
+    "backbone",
+    "marionette"
+], function(Backbone, Marionette) {
+    'use strict';
+
+    var screenConfig = {
+      id: 'bedBoard-full',
+      context: 'patient',
+      contentRegionLayout: 'gridOne',
+      appletHeader: 'navigation',
+      applets: [{
+        id: 'census',
+        title: 'Bed Board',
+        region: 'center',
+        fullScreen: true,
+        viewType: 'expanded'
+      }],
+      patientRequired: false
+    };
+
+    return screenConfig;
+});
+```
+
+### `applets/appletsManifest.js` (truncated)
+```
+define(['main/ADK'], function(ADK) {
+    'use strict';
+    var appletsManifest = {};
+    var crsDomain = ADK.utils.crsUtil.domain;
+    var applets = [{
+        id: 'ui_components_demo',
+        title: 'UI Components Demo',
+        context: ['demo'],
+        showInUDWSelection: false,
+        permissions: []
+        ...
+    }, {
+        id: "weather",
+        title: "Weather",
+        context: ['patient'],
+        showInUDWSelection: true,
+        permissions: []
+    }, {
+       id: "census",
+       title: "Patient Census",
+       context: ['patient', 'staff'],
+       showInUDWSelection: true,
+       maximizeScreen: 'bedBoard-full',
+       permissions: []
+    }];
+
+    appletsManifest.applets = applets;
+    return appletsManifest;
+});
+```
+
+### `applets/census/applet.js`
+```
+define([
+  'main/ADK',
+  'underscore',
+  'handlebars',
+  'hbs!app/applets/census/templates/bedboard'
+], function (ADK, _, Handlebars, BedBoardTemplate) {
+
+  viewParseModel = {};
+  viewParseModel.parse = function(response) {
+    response.name += ': ' + response.census;
+    return response;
+  };
+
+  var fetchOptions = {};
+  fetchOptions.resourceTitle = 'bedboard-summary';
+  fetchOptions.viewModel = viewParseModel;
+  
+  var bedboardFetchOptions = {};
+  bedboardFetchOptions.resourceTitle = 'bedboard-detail';
+
+  var AppletGistView = ADK.AppletViews.PillsGistView.extend({
+    initialize: function(options) {
+        var self = this;
+        this._super = ADK.AppletViews.PillsGistView.prototype;
+        this.appletOptions = {};
+        this.appletOptions.collection = ADK.ResourceService.fetchCollection(fetchOptions);
+        this._super.initialize.apply(this, arguments);
+     }
+  });
+
+  var FullScreenView = Backbone.Marionette.LayoutView.extend({
+    initialize: function(options) {
+      this.appletOptions = {};
+      this.appletOptions.collection = ADK.ResourceService.fetchCollection(bedboardFetchOptions);
+      this.bindEntityEvents(this.appletOptions.collection, this.collectionEvents);
+    },
+    template: BedBoardTemplate,
+    regions: {
+      bedboardViewRegion: '#wards'
+    },
+    collectionEvents: {
+      'fetch:success': function(collection, resp) {
+        var self = this;
+        self.$el.css('height', '100%');
+        self.$el.css('width', '100%');
+        self.$el.css('overflow-y', 'scroll');
+        $wards = self.$el.find(self.regions.bedboardViewRegion);
+        Object.keys(collection.at(0).attributes).forEach(function(wardName) {
+          var beds = collection.at(0).attributes[wardName];
+          let html = '<div class="main col-md-4"><h2 class="sub-header">';
+          html     = html + wardName + '</h2><div class="table-responsive">';
+          html     = html + '<table class="table table-striped"><thead><tr><td>Bed</td>';
+          html     = html + '<td>Patient</td><td>Gender</td><td>Admission Date</td>';
+          html     = html + '</tr></thead><tbody>';
+
+          Object.keys(beds).forEach(function(bedName) {
+           var bedData = beds[bedName];
+           var u = '^';
+           var patientName = bedData.split(u)[0];
+           var patientSex  = bedData.split(u)[1];
+           var admissionDate = bedData.split(u)[2];
+           var oos = +bedData.split(u)[4];
+           html = html + '<tr><td>' + bedName;
+           if (oos) {
+             var oosReason = bedData.split(u)[5] + ": " + bedData.split(u)[6];
+             html = html + ' <span class="glyphicon glyphicon-exclamation-sign"';
+             html = html + ' aria-hidden="true" title="' + oosReason + '"></span>';
+           }
+           html = html + '</td><td>';
+           if (patientName) {
+             html = html + patientName;
+           }
+           html = html + '</td><td>';
+           if (patientSex) {
+             html = html + patientSex;
+           }
+           html = html + '</td><td>';
+           if (admissionDate) {
+             html = html + admissionDate.replace(/@.*/, '');
+           }
+           html = html + '</td></tr>';
+         });
+
+         html = html + '</tbody></table></div></div>';
+
+         $wards.append(html);
+	});
+      }
+    }
+  });
+
+  var applet = {};
+  applet.id = "census";
+  
+  applet.viewTypes = new Array();
+  
+  var gistView = {};
+  gistView.type = 'gist';
+  gistView.view = AppletGistView;
+  gistView.chromeEnabled = true;
+  applet.viewTypes.push(gistView);
+  
+  var expandedView = {};
+  expandedView.type = 'expanded'
+  expandedView.chromeEnabled = true;
+  expandedView.view = FullScreenView;
+  applet.viewTypes.push(expandedView);
+
+  applet.defaultViewType = 'gist';
+  return applet;
+});
+```
 
 ## Weather Application
 This is a weather application that will display the weather at the location
