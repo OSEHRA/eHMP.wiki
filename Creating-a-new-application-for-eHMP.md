@@ -1007,13 +1007,13 @@ you can use that to insert HTML into your applet.
 
 The full files are provided for your use:
 
-(Screens Manifest)[source/ScreensManifest.js]
+!(Screens Manifest)[source/ScreensManifest.js]
 
-(Bed Board Screen)[source/BedBoard.js]
+!(Bed Board Screen)[source/BedBoard.js]
 
-(Applets Manifest)[source/appletsManifest.js]
+!(Applets Manifest)[source/appletsManifest.js]
 
-(Patient Census Applet)[source/applet.js]
+!(Patient Census Applet)[source/applet.js]
 
 
 ## Weather Application
