@@ -9,7 +9,7 @@ To write an eHMP application, there are overall three steps:
 
 This tutorial will contain show two examples: an application to display the patients in wards; and an application to display the weather. The first uses VistA; the other has nothing to do with VistA.
 
-## VistA Application
+## VistA Application: Part 1
 I wrote an RPC to get all the patients and all the beds. It's not a trivial RPC... but I luckily wrote that code before, so it was easy to convert the old code into an RPC format.
 
 ### VistA Code and Configuration
@@ -776,7 +776,245 @@ And if you refresh the screen, you will see this:
 
 ![Patient Census Applet](images/patient_census_applet_second_try.png)
 
-This concludes the VistA part of the tutorial for now.
+## VistA Application: Part 2
+The purpose of this part is to actually create a full bedboard. You may wish to
+just skip to the [Weather](#weather-application) application instead if you are
+not interested in this.
+
+Our previous view only used summary view of the bedboard (how many patients per
+ward displayed in a pill view). Now, we would like the ability for us to provide
+a maximized view of the applet to show us the entire bedboard for the hospital
+we are logged into. Here's the end result:
+
+![Full Bed Board](images/full_bed_board.png)
+
+Because we already have the resource from the RDK to do this (the detail view),
+all we have to do to create this is edit the ADK.
+
+Our first step is to provide a maximize button on the patient census applet.
+Easier said than done. After tracing the source code and looking at other
+examples, here's what you need to do:
+
+In `/var/www/ehmp-ui/app/screens`, create file `BedBoard.js` with the following
+content
+
+```
+define([
+		"backbone",
+		"marionette"
+  ], function(Backbone, Marionette) {
+	'use strict';
+
+	var screenConfig = {
+		id: 'bedBoard-full',  /* IMPORTANT */
+		context: 'patient',
+		contentRegionLayout: 'gridOne',
+		appletHeader: 'navigation',
+		applets: [{
+			id: 'census',       /* IMPORTANT */
+			title: 'Bed Board',
+			region: 'center',
+			fullScreen: true,
+			viewType: 'expanded' /* IMPORTANT */
+		}],
+		patientRequired: false
+	};
+
+	return screenConfig;
+});
+```
+
+The most important two pieces are the id, and the applets associated with the
+screen. You need the id for later; and you need the correct applet id in there
+plus the name of the new viewType we are going to make.
+
+After this, we need to add the new screen to the `ScreensManifest.js` file,
+also in the screen directory.
+
+```
+	screens.push({
+			routeName: 'bedBoard-full',
+			fileName: 'BedBoard'
+	});
+```
+
+Last, you need to go to `appletsManifest.js` in the applets folder
+(`/var/www/ehmp-ui/app/applets`), and add the attribute `maximizeScreen:
+'bedBoard-full'` to the census applet definition.  The new definition is like
+this:
+
+```
+ id: "census",
+ title: "Patient Census",
+ context: ['patient', 'staff'],
+ showInUDWSelection: true,
+ maximizeScreen: 'bedBoard-full',
+ permissions: []
+```
+
+The UI caches the previous configuration of the applet, so you can't just
+refresh and move on. Look for the trash can in the Workspace Manager in the same
+row as your new workspace, click on it to delete it, and then add the Patient
+Census widget again. At this point you will see the maximize button. When you
+click it, you will see an empty screen with the workspace name becoming
+`Bed Board`.
+
+![Maximize Button](images/maximize_button.png)
+
+![Bedboard Workspace](images/bed_board_workspace_name.png)
+
+At this point, we have proven that we can get the maximized view, we need to
+draw something in it.
+
+Rather than write the main html in javascript, we can put it in a template and load
+it at runtime. In `...app/applets/census`, create folder `templates` and put
+file `bedboard.html` into it with the following content:
+
+```
+<div id="main-content" class="container-fluid">
+  <div id="wards" class="row collapse" style="display: block;">
+   <p>Boo</p>
+  </div>
+</div>
+```
+
+At the top of the applet.js file, import the template like this:
+```
+define([
+		'main/ADK',
+		'underscore',
+		'handlebars',
+		'hbs!app/applets/census/templates/bedboard'
+], function (ADK, _, Handlebars, BedBoardTemplate) {
+
+```
+
+Add an expanded view to the applet variable like this:
+
+```
+  var expandedView = {};
+  expandedView.type = 'expanded'
+  expandedView.chromeEnabled = true;
+  expandedView.view = FullScreenView;
+  applet.viewTypes.push(expandedView);
+```
+
+Create a new fetchOptions object for the detailed view resoruce:
+
+```
+  var bedboardFetchOptions = {};
+  bedboardFetchOptions.resourceTitle = 'bedboard-detail';
+```
+
+And create the `FullScreenView` referenced by the expandedView:
+
+```
+  var FullScreenView = Backbone.Marionette.LayoutView.extend({
+    initialize: function(options) {
+      this.appletOptions = {};
+      this.appletOptions.collection = ADK.ResourceService.fetchCollection(bedboardFetchOptions);
+    },
+    template: BedBoardTemplate,
+    regions: {
+      bedboardViewRegion: '#wards'
+    }
+   });
+```
+
+Now, if you refresh, you should see the word "boo" show up and the detailed
+listing of beds make it way through the wire. Sorry, I don't have a screenshot
+for this stage.
+
+So last thing to do is to write some code that will take the collection and
+display some HTML. I found that really hard. I tried binding to the 'show' or
+'render' events that Marionette sends, but when they are sent, the collection
+is not done loading yet--so there is nothing to put there. After digging a lot,
+I found that you can tie an event to the ending of the resource fetching. Bind
+`this.appletOptions.collection` to a new object we will create called
+`this.collectionEvents`. In that object, we will put a function off the key of
+`'fetch:success'` that will let us use the data that we got and put that data
+into the screen. I seriously spent a lot of time with trial an error to figure
+this out.
+
+The new FullScreenView now looks like this:
+
+```
+  var FullScreenView = Backbone.Marionette.LayoutView.extend({
+    initialize: function(options) {   
+      this.appletOptions = {};
+      this.appletOptions.collection = ADK.ResourceService.fetchCollection(bedboardFetchOptions);
+      this.bindEntityEvents(this.appletOptions.collection, this.collectionEvents);
+    },
+    template: BedBoardTemplate,
+    regions: {
+      bedboardViewRegion: '#wards'
+    },
+    collectionEvents: {
+      'fetch:success': function(collection, resp) {
+        var self = this;
+        self.$el.css('height', '100%');
+        self.$el.css('width', '100%');
+        self.$el.css('overflow-y', 'scroll');
+        $wards = self.$el.find(self.regions.bedboardViewRegion);
+        Object.keys(collection.at(0).attributes).forEach(function(wardName) {
+          var beds = collection.at(0).attributes[wardName];
+          let html = '<div class="main col-md-4"><h2 class="sub-header">';
+          html     = html + wardName + '</h2><div class="table-responsive">';
+          html     = html + '<table class="table table-striped"><thead><tr><td>Bed</td>';
+          html     = html + '<td>Patient</td><td>Gender</td><td>Admission Date</td>';
+          html     = html + '</tr></thead><tbody>';
+
+          Object.keys(beds).forEach(function(bedName) {
+           var bedData = beds[bedName];
+           var u = '^';
+           var patientName = bedData.split(u)[0];
+           var patientSex  = bedData.split(u)[1];
+           var admissionDate = bedData.split(u)[2];
+           var oos = +bedData.split(u)[4];
+           html = html + '<tr><td>' + bedName;
+           if (oos) {
+             var oosReason = bedData.split(u)[5] + ": " + bedData.split(u)[6];
+             html = html + ' <span class="glyphicon glyphicon-exclamation-sign"';
+             html = html + ' aria-hidden="true" title="' + oosReason + '"></span>';
+           }
+           html = html + '</td><td>'; 
+           if (patientName) {
+             html = html + patientName;
+           }
+           html = html + '</td><td>'; 
+           if (patientSex) {
+             html = html + patientSex;
+           }
+           html = html + '</td><td>'; 
+           if (admissionDate) {
+             html = html + admissionDate.replace(/@.*/, '');
+           }
+           html = html + '</td></tr>';
+         });
+
+         html = html + '</tbody></table></div></div>';
+
+         $wards.append(html);
+        });
+      }
+    }
+  });
+```
+
+Figuring out the correct jQuery object to bind to wasn't easy. In the end, it
+turns out that `this.$el` is the correct reference to the current applet, and
+you can use that to insert HTML into your applet.
+
+The full files are provided for your use:
+
+(Screens Manifest)[source/ScreensManifest.js]
+
+(Bed Board Screen)[source/BedBoard.js]
+
+(Applets Manifest)[source/appletsManifest.js]
+
+(Patient Census Applet)[source/applet.js]
+
 
 ## Weather Application
 This is a weather application that will display the weather at the location
