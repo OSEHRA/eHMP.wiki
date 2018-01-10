@@ -1,5 +1,5 @@
 # Install Introduction
-This install guide is for version 2.0.232 of eHMP; make sure that's the version you are using. There is another install guide for 2.0m3 at https://github.com/OSEHRA-Sandbox/eHMP/wiki/eHMP-Install-Instructions.
+This install guide is for version 2.0.232 of eHMP; make sure that's the version you are using. There is [another install guide for 2.0m3](eHMP-Install-Instructions-2.0m3)
 
 You must do this either on Linux or MacOS. Do not use Windows! Known to work on macOS El-Capitain, Centos 6.9 and Centos 7.3. Does not work on Fedora due to its use of dnf instead of yum which Chef doesn't support yet.
 

@@ -1,7 +1,7 @@
 How to get VistA working on an installed eHMP instance
 ------------------------------------------------------
 If you are here, you have already installed the eHMP software from
-[the install instructions for eHMP](eHMP-Install-Instructions) or you are
+[the install instructions for eHMP](eHMP-Install-Instructions-2.0m3) or you are
 trying to add a VistA to an exising eHMP instance.
 
 There are five main steps to adding a VistA instance to eHMP:
