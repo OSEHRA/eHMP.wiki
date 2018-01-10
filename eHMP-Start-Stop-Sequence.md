@@ -1,6 +1,12 @@
 # Stop (in this order)
 * apache/ehmp-ui: `service httpd stop`
-* rdk: `stop rdk`
+* rdk: `stop rdk` in 2.0m3 release; in 2.0.232, do this instead
+```
+stop fetch_server
+stop pick_list
+stop write_back
+stop activity_handler
+```
 * vxsync:
 ```
 stop vxsync_client
@@ -21,5 +27,11 @@ start soap_handler
 start osync
 start beanstalk_client
 ```
-* rdk: `start rdk`
+* rdk: `start rdk` in 2.0m3 release; in 2.0.232, do this instead
+```
+start fetch_server
+start pick_list
+start write_back
+start activity_handler
+```
 * apache: `service httpd start`
