@@ -39,7 +39,7 @@ cookbook_path           [
 * Run `sudo chef-client -o workstation --config ~/Projects/vistacore/.chef/knife.rb`.
 
 # Deploying each VM
-There are eight (7) VMs to be deployed:
+There are seven (7) VMs to be deployed:
 
 * vista-kodak
 * vista-panorama
@@ -98,6 +98,10 @@ npm install ~/Projects/vistacore/job-framework
 npm install ~/Projects/vistacore/solr-smart-client
 npm install ~/Projects/vistacore/vista-js
 npm install ~/Projects/vistacore/jds-filter
+cd ~/Projects/vistacore/aglio-olio-theme/aglio/
+npm install
+cd -
+npm install ~/Projects/vistacore/aglio-olio-theme/aglio
 cd ../..
 gradle deployRdkDev
 ```
@@ -109,41 +113,23 @@ curl http://172.16.4.105:8888/resource/resourcedirectory
 ```
 
 ## Phase 3
-We have a Catch-22 problem. eHMP uses node 0.10--which is so old. Some of the dependencies it uses only work on node 6 (judging by ECMAScript 6 inside of them). So you will have to switch back and forth between node versions. That's why we use nvm.
-
-If your workstation machine is CentOS/RHEL, you need to change GEM_HOME in set.env.sh to use .gems not .aidk_gems. If you don't do that, you will find that gradle can't find `compass`.
+Build ADK files
 ```
-curl -o- https://raw.githubusercontent.com/creationix/nvm/v0.33.2/install.sh | bash
-# (open new terminal)
 cd ~/Projects/vistacore/adk/product
 source ../infrastructure/set.env.sh
-nvm install 6
-nvm use 6
+sudo ln -s /usr/local/nodejs-binary-v6.10.2/bin/bower-installer /usr/local/bin/bower-installer
 gradle build
-nvm use system
 ```
-Another problem which is far harder to fix: `gradle build` is supposed to generate two files called vendor.css and adk.css. It turns out that compass on certain platforms (in my case CentOS 7) segfaults. You can verify this for yourself to see if it happens to you:
-```
-cd ~/Projects/vistacore/adk/product/production
-grunt compass
-```
-You are supposed to see about 5 lines showing the generated files. Instead, you may see a big memory dump. If this happens to you, you need to grab vendor.css and adk.css from somewhere else. A suggested location: https://ehmp-ui.usgovvirginia.cloudapp.usgovcloudapi.net/_assets/css/vendor.css and https://ehmp-ui.usgovvirginia.cloudapp.usgovcloudapi.net/_assets/css/adk.css. Place them in `~/Projects/vistacore/adk/product/production/_assets/css/`.
 
 ## Phase 4
-If your workstation machine is CentOS/RHEL, you need to change GEM_HOME in set.env.sh to use .gems not .aidk_gems. If you don't do that, you will find that gradle can't find `compass`.
 
-Theoretically, you should be done after `gradle deployehmp-uilocaldev`, but the crypto libraries in the generated machine are outdated--it turns out that Google Chrome/Chromium can't connect. To fix that you need to login to that specific machine and update the Netscape Security Libraries (now maintained by Mozilla) using yum.
 ```
 cd ~/Projects/vistacore/ehmp-ui/product
 source ../infrastructure/set.env.sh
-nvm use 6
 gradle build
-nvm use system
 gradle deployehmp-uilocaldev
 cd ../../.chef/vms
 vagrant ssh ehmp-ui-sam-master
-sudo yum update -y nss*
-sudo service httpd reload
 ```
 ## Finish
 https://172.16.1.150/ will be the eHMP deployment location where you can log-in. Firefox doesn't display the backdrop image; only Chrome does. Chrome may initially fail to connect because of TLS issues... you will need to log-into the ehmp-ui machine and yum upgrade. Use any of the published users below to log-in.
