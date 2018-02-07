@@ -11,7 +11,7 @@ You must do this either on Linux or MacOS. Do not use Windows! Known to work on 
 * Download http://nexus.osehra.org:8081/nexus/content/repositories/filerepo/vistacore/workspace-setup/stripped-chefdk-config/0.1.0/stripped-chefdk-config-0.1.0.zip.
 * Download the eHMP operational branch (https://github.com/OSEHRA-Sandbox/eHMP/archive/eHMP_2.0.232_operational_branch.zip)
 * Make directory under home called "~/Projects/vistacore"
-* Unzip the eHMP operational branch into ~/Projects/vistacore. Once you do that, you will need to move all the contents of the folder "eHMP-eHMP_2.0m3_operational_branch" into ~/Projects/vistacore. The folders you should have are "adk  backbone-fetch-cache  cds  chef-repo  ehmp  ehmp-ui  jds-filter etc...".
+* Unzip the eHMP operational branch into ~/Projects/vistacore. Once you do that, you will need to move all the contents of the folder "eHMP-eHMP_2.0.232_operational_branch" into ~/Projects/vistacore. The folders you should have are "adk  backbone-fetch-cache  cds  chef-repo  ehmp  ehmp-ui  jds-filter etc...".
 * Unzip stripped-chefdk-config-0.1.0.zip into ~/Projects/vistacore -> will create a directory called .chef.
 * Replace the `knife.rb` file in `~/Projects/vistacore/.chef` with one that looks like this:
 
@@ -33,7 +33,6 @@ cookbook_path           [
 ]
 ```
 
-* On CentOS/RHEL: `sudo yum install -y gcc ruby-devel zlib-devel` for the ruby nokogiri gem.
 * cd into ~/Projects/vistacore
 * Fix `sudo` invocation to include $HOME. Using `sudo visudo`, comment out the line that contains `always_set_home`; and comment in the line that says `env_keep += "HOME"`.
 * Run `sudo chef-client -o workstation --config ~/Projects/vistacore/.chef/knife.rb`.
@@ -67,7 +66,6 @@ sudo rm -r ~/.chefdk
 For the same reason, do this:
 ```
 sudo chown -R $USER:$USER ~/.npm
-sudo chown -R $USER:$USER ~/.gem
 sudo chown -R $USER:$USER ~/Projects/vistacore/chef-repo/nodes
 ```
 
