@@ -120,17 +120,21 @@ gradle build
 ```
 
 ## Phase 4
+Deploy eHMP-UI
 
 ```
 cd ~/Projects/vistacore/ehmp-ui/product
 source ../infrastructure/set.env.sh
-gradle build
 gradle deployehmp-uilocaldev
-cd ../../.chef/vms
-vagrant ssh ehmp-ui-sam-master
 ```
+If you get error messages that indicate that variables.scss does not exist, back-up to the ADK, go into the production folder and run `grunt build` and check that you have everything building correctly. Once you verify that you have no errors, go the ehmp home folder, and copy the variables file:
+
+```
+cp ./adk/product/production/_assets/sass/_variables.scss ./ehmp-ui/product/production/assets/sass/variables.scss
+```
+
 ## Finish
-https://172.16.1.150/ will be the eHMP deployment location where you can log-in. Firefox doesn't display the backdrop image; only Chrome does. Chrome may initially fail to connect because of TLS issues... you will need to log-into the ehmp-ui machine and yum upgrade. Use any of the published users below to log-in.
+https://172.16.1.150/ will be the eHMP deployment location where you can log-in. Firefox doesn't display the backdrop image; only Chrome does. Use any of the published users below to log-in.
 
 List of Users
 -------------
@@ -161,7 +165,7 @@ The following users have been tested to run on VistA instance. Most of them work
 
 
 # Troubleshooting
-There WILL be many changes probably required for you to fully build this. Here are some tips:
+There may be many changes probably required for you to fully build this. Here are some tips:
 
 If you installed the latest version of softwares (Java, Gradle, etc.), you may need to adjust the set.env.sh files to point to the correct instances.
 
