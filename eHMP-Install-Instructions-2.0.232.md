@@ -83,6 +83,7 @@ cd production/vx-sync
 npm install ~/Projects/vistacore/job-framework
 npm install ~/Projects/vistacore/solr-smart-client
 npm install ~/Projects/vistacore/vista-js
+npm install ~/Projects/vistacore/jds-cache-api
 cd ../..
 gradle deployVXSyncDev
 ```
