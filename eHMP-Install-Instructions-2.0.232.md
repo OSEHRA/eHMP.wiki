@@ -79,29 +79,15 @@ gradle deployKodakDev
 gradle deployPanoramaDev
 gradle deployJDSDev
 gradle deployMocksDev
-cd production/vx-sync
-npm install ~/Projects/vistacore/job-framework
-npm install ~/Projects/vistacore/solr-smart-client
-npm install ~/Projects/vistacore/vista-js
-npm install ~/Projects/vistacore/jds-cache-api
-cd ../..
 gradle deployVXSyncDev
 ```
 
 ## Phase 2
 ```
-cd ~/Projects/vistacore/rdk/product
-source ../infrastructure/set.env.sh
-cd production/rdk
-npm install ~/Projects/vistacore/job-framework
-npm install ~/Projects/vistacore/solr-smart-client
-npm install ~/Projects/vistacore/vista-js
-npm install ~/Projects/vistacore/jds-filter
 cd ~/Projects/vistacore/aglio-olio-theme/aglio/
 npm install
-cd -
-npm install ~/Projects/vistacore/aglio-olio-theme/aglio
-cd ../..
+cd ~/Projects/vistacore/rdk/product
+source ../infrastructure/set.env.sh
 gradle deployRdkDev
 ```
 
