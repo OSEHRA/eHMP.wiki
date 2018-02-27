@@ -114,10 +114,14 @@ cd ~/Projects/vistacore/ehmp-ui/product
 source ../infrastructure/set.env.sh
 gradle deployehmp-uilocaldev
 ```
-If you get error messages that indicate that variables.scss does not exist, back-up to the ADK, go into the production folder and run `grunt build` and check that you have everything building correctly. Once you verify that you have no errors, go the ehmp home folder, and copy the variables file:
+If you get error messages that indicate that variables.scss does not exist, back-up to the ADK, go into the production folder and run `grunt build` and check that you have everything building correctly. Once you verify that you have no errors, go the ehmp home folder, and copy the variables file and run some grunt commands, like this:
 
 ```
+cd ~/Projects/vistacore
 cp ./adk/product/production/_assets/sass/_variables.scss ./ehmp-ui/product/production/assets/sass/variables.scss
+cd /home/sam/Projects/vistacore/adk/product/production
+/usr/local/nodejs-binary/bin/grunt compass
+/usr/local/nodejs-binary/bin/grunt sass
 ```
 
 ## Finish
