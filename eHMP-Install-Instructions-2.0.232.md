@@ -103,6 +103,7 @@ Build ADK files
 cd ~/Projects/vistacore/adk/product
 source ../infrastructure/set.env.sh
 sudo ln -s /usr/local/nodejs-binary-v6.10.2/bin/bower-installer /usr/local/bin/bower-installer
+sudo ln -s /usr/local/nodejs-binary-v6.10.2/bin/grunt /usr/local/bin/grunt
 gradle build
 ```
 
