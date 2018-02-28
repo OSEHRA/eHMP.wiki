@@ -8,7 +8,7 @@ You must do this either on Linux or MacOS. Do not use Windows! Known to work on 
 * If you are on CentOS, for VirtualBox to compile the native modules, update the kernel using `yum update -y` and reboot.
 * Install Chef-DK 0.18.30 (https://downloads.chef.io/chefdk/stable/0.18.30). OTHER VERSIONS MAY NOT WORK. (Direct link for RHEL/CentOS 7: https://packages.chef.io/files/stable/chefdk/0.18.30/el/7/chefdk-0.18.30-1.el7.x86_64.rpm).
 * Install latest VirtualBox and Vagrant. Latest versions should be okay. Google around to see how to install it on CentOS/RHEL. Installation is pretty straight forward for macOS. Installing Vagrant rpm is straightforward. Follow this guide to install VirtualBox on Centos 7: https://wiki.centos.org/HowTos/Virtualization/VirtualBox. In my testing, I installed VirtualBox 5.1. Pay attention to any warnings about compiling the kernel module. You need to resolve them before moving forward. If you do not, either VirtualBox won't work; or you won't be able to generate network interfaces and the chef-client will seem like it's hanging.
-* Download http://nexus.osehra.org:8081/nexus/content/repositories/filerepo/vistacore/workspace-setup/stripped-chefdk-config/0.1.0/stripped-chefdk-config-0.1.0.zip.
+* Download https://nexus.osehra.org:8444/nexus/content/repositories/filerepo/vistacore/workspace-setup/stripped-chefdk-config/0.1.0/stripped-chefdk-config-0.1.0.zip.
 * Download the eHMP operational branch (https://github.com/OSEHRA-Sandbox/eHMP/archive/eHMP_2.0.232_operational_branch.zip)
 * Make directory under home called "~/Projects/vistacore"
 * Unzip the eHMP operational branch into ~/Projects/vistacore. Once you do that, you will need to move all the contents of the folder "eHMP-eHMP_2.0.232_operational_branch" into ~/Projects/vistacore. The folders you should have are "adk  backbone-fetch-cache  cds  chef-repo  ehmp  ehmp-ui  jds-filter etc...".
@@ -54,7 +54,7 @@ Due to this bug: https://github.com/chef/chef-provisioning-vagrant/issues/39, yo
 ```
 cd ~/Projects/vistacore/ehmp/product
 source ../infrastructure/set.env.sh
-vagrant box add ehmp-centos-6.9 http://nexus.osehra.org:8081/nexus/content/repositories/filerepo/third-party/program/opscode/centos/6.9/centos-6.9.box
+vagrant box add ehmp-centos-6.9 https://nexus.osehra.org:8444/nexus/content/repositories/filerepo/third-party/program/opscode/centos/6.9/centos-6.9.box
 ```
 On CentOS/RHEL, the first sudo chef-client command locks up some scripts as root. You need to remove them (and also remove the gems chef installed on its own; we don't want those).
 
