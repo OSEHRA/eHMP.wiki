@@ -28,6 +28,8 @@ start vxsync_client
 start soap_handler
 start osync
 start beanstalk_client
+start vxsync_vista
+start beanstalk_vista
 ```
 * rdk: `start rdk` in 2.0m3 release; in 2.0.232, do this instead
 ```
