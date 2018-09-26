@@ -13,6 +13,8 @@ stop vxsync_client
 stop soap_handler
 stop osync
 stop beanstalk_client
+stop vxsync_vista
+stop beanstalk_vista
 ```
 * solr: `service solr stop`
 * JDS: `service cache stop`
